@@ -73,11 +73,20 @@ readonly class VkWebhookHandler
                 'settings',
             ),
 
-            'назад' => $this->commandHandler->callback(
+            'назад' => $this->commandHandler->isAwaitingToken(
                 self::PLATFORM,
                 $externalId,
-                'main',
-            ),
+            )
+                ? $this->commandHandler->callback(
+                    self::PLATFORM,
+                    $externalId,
+                    'cancel_auth',
+                )
+                : $this->commandHandler->callback(
+                    self::PLATFORM,
+                    $externalId,
+                    'main',
+                ),
 
             'сменить api-токен' => $this->commandHandler->message(
                 self::PLATFORM,
@@ -127,15 +136,20 @@ readonly class VkWebhookHandler
             return;
         }
 
-        $keyboard = match ($response['keyboard'] ?? null) {
-            'main' => $this->keyboard->main(),
-            'back' => $this->keyboard->back(),
-            'settings' => $this->keyboard->settings(),
-            'confirm_logout' => $this->keyboard->confirmLogout(),
-            default => [
-                'buttons' => [],
-            ],
-        };
+        $keyboard = null;
+
+        if (! ($response['keep_keyboard'] ?? false)) {
+            $keyboard = match ($response['keyboard'] ?? null) {
+                'main' => $this->keyboard->main(),
+                'back' => $this->keyboard->back(),
+                'settings' => $this->keyboard->settings(),
+                'confirm_logout' => $this->keyboard->confirmLogout(),
+                'auth' => $this->keyboard->auth(),
+                default => [
+                    'buttons' => [],
+                ],
+            };
+        }
 
         $this->api->sendMessage(
             peerId: $peerId,

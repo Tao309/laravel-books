@@ -65,6 +65,19 @@ class VkKeyboard
         ];
     }
 
+    public function auth(): array
+    {
+        return [
+            'one_time' => false,
+            'inline' => false,
+            'buttons' => [
+                [
+                    $this->button('Назад'),
+                ],
+            ],
+        ];
+    }
+
     private function button(
         string $label,
         string $color = 'secondary',

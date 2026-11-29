@@ -83,6 +83,7 @@ class CreateApiTokenCommand extends Command
         $this->line('ApiToken ID: ' . $result['model']->id);
         $this->line('ApiToken Name: ' . ($result['model']->name ?? '-'));
         $this->line('User ID: ' . $user->id);
+        $this->line('User Name: ' . $user->name);
 
         $this->newLine();
         $this->warn('Сохраните токен. Повторно он не отображается.');

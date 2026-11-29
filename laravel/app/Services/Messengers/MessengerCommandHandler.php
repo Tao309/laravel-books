@@ -84,7 +84,7 @@ class MessengerCommandHandler
 
             return [
                 'text' => 'Введите ваш API Token для повторной авторизации.',
-                'keyboard' => null,
+                'keyboard' => 'auth',
             ];
         }
 
@@ -175,7 +175,7 @@ class MessengerCommandHandler
         } catch (MessengerAccountAlreadyLinkedException) {
             return [
                 'text' => 'Этот аккаунт мессенджера уже привязан к другому пользователю или у вас уже есть привязанный аккаунт на этой платформе.',
-                'keyboard' => null,
+                'keyboard' => 'auth',
             ];
         } catch (InvalidApiTokenException) {
             $this->tokenAttemptLimiter->hit($platform, $externalId);
@@ -189,7 +189,7 @@ class MessengerCommandHandler
 
             return [
                 'text' => 'Неверный API-токен. Проверьте его и попробуйте ещё раз.',
-                'keyboard' => null,
+                'keyboard' => 'auth',
             ];
         }
     }
@@ -259,6 +259,13 @@ class MessengerCommandHandler
                     'text' => 'Нет активного запроса на отвязку аккаунта.',
                     'keyboard' => 'main',
                     'edit' => true,
+                ],
+
+            'cancel_auth' => $this->getState($platform, $externalId) === self::STATE_AWAITING_TOKEN
+                ? $this->cancelAuthResponse($platform, $externalId)
+                : [
+                    'text' => 'Запрос на смену API-токена уже завершён.',
+                    'keyboard' => 'main',
                 ],
 
             default => [
@@ -364,7 +371,7 @@ class MessengerCommandHandler
 
         return [
             'text' => "Слишком много запросов. Попробуйте снова через {$minutes} мин.",
-            'keyboard' => null,
+            'keep_keyboard' => true,
             'edit' => false,
         ];
     }
@@ -506,6 +513,19 @@ class MessengerCommandHandler
         return [
             'text' => "Слишком много неудачных попыток. Попробуйте снова через {$minutes} мин.",
             'keyboard' => null,
+        ];
+    }
+
+    // Отмена смены API-токена.
+    private function cancelAuthResponse(
+        MessengerPlatform $platform,
+        string $externalId,
+    ): array {
+        $this->forgetState($platform, $externalId);
+
+        return [
+            'text' => 'Смена API-токена отменена.',
+            'keyboard' => 'main',
         ];
     }
 }
