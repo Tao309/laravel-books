@@ -188,7 +188,7 @@ class MessengerCommandHandler
             ],
 
             'profile' => [
-                'text' => 'Информация о вашем профиле.',
+                'text' => $this->profileResponse($account),
                 'keyboard' => 'back',
                 'edit' => true,
             ],
@@ -304,6 +304,49 @@ class MessengerCommandHandler
             'text' => "Слишком много запросов. Попробуйте снова через {$minutes} мин.",
             'keyboard' => null,
             'edit' => false,
+        ];
+    }
+
+    private function profileResponse(MessengerAccount $account): array
+    {
+        $account->loadMissing([
+            'user',
+            'apiToken',
+        ]);
+
+        $user = $account->user;
+        $token = $account->apiToken;
+
+        $tokenStatus = match (true) {
+            ! $token => 'Не привязан',
+            $token->revoked_at !== null => 'Отозван',
+            $token->expires_at === null => 'Без срока действия',
+            $token->expires_at->isPast() => 'Истёк',
+            default => 'Активен',
+        };
+
+        $tokenExpiresAt = $token?->expires_at?->format('d.m.Y H:i:s') ?? 'Не указана';
+        $tokenLastUsedAt = $token?->last_used_at?->format('d.m.Y H:i:s') ?? 'Не использовался';
+
+        $text = implode("\n", [
+            '👤 Мой профиль',
+            '',
+            'Личные данные:',
+            "Имя: {$user->name}",
+            'Email: ' . ($user->email ?? 'Не указан'),
+            "Платформа: {$account->platform->value}",
+            'Username: ' . ($account->username ? '@' . $account->username : 'Не указан'),
+            "ID аккаунта: {$account->external_id}",
+            '',
+            '🔑 API-токен:',
+            "Статус: {$tokenStatus}",
+            "Дата окончания: {$tokenExpiresAt}",
+            "Последнее использование: {$tokenLastUsedAt}",
+        ]);
+
+        return [
+            'text' => $text,
+            'keyboard' => 'main',
         ];
     }
 }
