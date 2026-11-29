@@ -134,7 +134,7 @@ t-price-checker-id: <PRICE_CHECKER_ID>
 указанной платформы автоматически отзываются.
 
 ```bash
-php artisan app:token-create {user_name} {platform} [--name="Token name"]
+php artisan app:token-create {user_name} {platform} [--name="Token name"] [--months=1]
 ```
 
 Примеры:
@@ -143,6 +143,19 @@ php artisan app:token-create {user_name} {platform} [--name="Token name"]
 php artisan app:token-create runman1990 telegram --name="Telegram"
 php artisan app:token-create runman1990 vk --name="VK"
 php artisan app:token-create runman1990} max --name="MAX"
+
+# Токен на 1 месяц (по умолчанию)
+php artisan app:token-create runman1990 vk
+
+# Токен на 3 месяца
+php artisan app:token-create runman1990 vk --months=3
+
+# Токен на 6 месяцев с названием
+php artisan app:token-create runman1990 vk --name="VK Bot" --months=6
+
+# Токен на 12 месяцев
+php artisan app:token-create runman1990 telegram --months=12
+
 ```
 
 Сгенерированный API-токен и пароль нового пользователя выводятся в консоль.

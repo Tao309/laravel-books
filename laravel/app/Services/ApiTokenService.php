@@ -24,6 +24,7 @@ class ApiTokenService
         User $user,
         MessengerPlatform $platform,
         ?string $name = null,
+        int $months = 1,
     ): array {
         $token = $this->generate();
 
@@ -32,6 +33,7 @@ class ApiTokenService
             $platform,
             $name,
             $token,
+            $months
         ) {
             // Блокируем пользователя, чтобы исключить
             // параллельное создание токенов одной платформы.
@@ -54,7 +56,7 @@ class ApiTokenService
 
             $apiToken->token_hash = $this->hash($token);
             $apiToken->token = $token;
-            $apiToken->expires_at = now()->addMonth();
+            $apiToken->expires_at = now()->addMonths($months);
 
             $user->apiTokens()->save($apiToken);
 

@@ -14,9 +14,10 @@ use function Laravel\Prompts\confirm;
 class CreateApiTokenCommand extends Command
 {
     protected $signature = 'app:token-create
-                            {username : name пользователя}
-                            {platform : telegram, max или vk}
-                            {--name= : Название токена}';
+                        {username : name пользователя}
+                        {platform : telegram, max или vk}
+                        {--name= : Название токена}
+                        {--months=1 : Срок действия токена в месяцах}';
 
     protected $description = 'Создать API-токен пользователя';
 
@@ -28,6 +29,17 @@ class CreateApiTokenCommand extends Command
 
         if (! $platform) {
             $this->error('Неизвестная платформа. Доступны: telegram, max, vk.');
+
+            return self::FAILURE;
+        }
+
+        $months = filter_var(
+            $this->option('months'),
+            FILTER_VALIDATE_INT,
+        );
+
+        if ($months === false || $months < 1) {
+            $this->error('Количество месяцев должно быть целым числом больше нуля.');
 
             return self::FAILURE;
         }
@@ -62,7 +74,8 @@ class CreateApiTokenCommand extends Command
         $result = $service->create(
             $user,
             $platform,
-            $this->option('name')
+            $this->option('name'),
+            $months,
         );
 
         $this->newLine();
