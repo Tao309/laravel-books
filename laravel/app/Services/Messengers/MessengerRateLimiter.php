@@ -3,6 +3,7 @@
 namespace App\Services\Messengers;
 
 use App\Enums\MessengerPlatform;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 
 class MessengerRateLimiter
@@ -39,6 +40,24 @@ class MessengerRateLimiter
         return RateLimiter::availableIn(
             $this->key($platform, $externalId),
         );
+    }
+
+    public function shouldNotify(
+        MessengerPlatform $platform,
+        string $externalId,
+    ): bool {
+        return Cache::add(
+            $this->notificationKey($platform, $externalId),
+            true,
+            self::DECAY_SECONDS,
+        );
+    }
+
+    private function notificationKey(
+        MessengerPlatform $platform,
+        string $externalId,
+    ): string {
+        return 'messenger:rate-limit-notified:' . $platform->value . ':' . hash('sha256', $externalId);
     }
 
     private function key(

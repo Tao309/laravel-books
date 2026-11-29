@@ -22,11 +22,7 @@ class MessengerCommandHandler
         string $externalId,
     ): array {
         if ($this->isRateLimited($platform, $externalId)) {
-            return [
-                'text' => null,
-                'keyboard' => null,
-                'edit' => false,
-            ];
+            return $this->rateLimitResponse($platform, $externalId);
         }
 
         $account = $this->getAccount($platform, $externalId);
@@ -57,11 +53,7 @@ class MessengerCommandHandler
         string $text,
     ): array {
         if ($this->isRateLimited($platform, $externalId)) {
-            return [
-                'text' => null,
-                'keyboard' => null,
-                'edit' => false,
-            ];
+            return $this->rateLimitResponse($platform, $externalId);
         }
 
         if (str_starts_with($text, '/')) {
@@ -175,11 +167,7 @@ class MessengerCommandHandler
         string $action,
     ): array {
         if ($this->isRateLimited($platform, $externalId)) {
-            return [
-                'text' => null,
-                'keyboard' => null,
-                'edit' => false,
-            ];
+            return $this->rateLimitResponse($platform, $externalId);
         }
 
         $account = $this->getAccount($platform, $externalId);
@@ -291,5 +279,31 @@ class MessengerCommandHandler
         $this->messengerRateLimiter->hit($platform, $externalId);
 
         return false;
+    }
+
+    private function rateLimitResponse(
+        MessengerPlatform $platform,
+        string $externalId,
+    ): array {
+        if (! $this->messengerRateLimiter->shouldNotify($platform, $externalId)) {
+            return [
+                'text' => null,
+                'keyboard' => null,
+                'edit' => false,
+            ];
+        }
+
+        $seconds = $this->messengerRateLimiter->availableIn(
+            $platform,
+            $externalId,
+        );
+
+        $minutes = max(1, (int) ceil($seconds / 60));
+
+        return [
+            'text' => "Слишком много запросов. Попробуйте снова через {$minutes} мин.",
+            'keyboard' => null,
+            'edit' => false,
+        ];
     }
 }
