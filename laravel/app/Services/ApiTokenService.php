@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\MessengerPlatform;
 use App\Models\ApiToken;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class ApiTokenService
@@ -19,20 +20,32 @@ class ApiTokenService
         return hash('sha256', $token);
     }
 
-    public function create(User $user, MessengerPlatform $platform, ?string $name = null): array
-    {
-        $token = bin2hex(random_bytes(32));
+    public function create(
+        User $user,
+        MessengerPlatform $platform,
+        ?string $name = null,
+    ): array {
+        $token = $this->generate();
 
-        $apiToken = DB::transaction(function () use ($user, $platform, $name, $token) {
-            $tokens = $user->apiTokens()
+        $apiToken = DB::transaction(function () use (
+            $user,
+            $platform,
+            $name,
+            $token,
+        ) {
+            // Блокируем пользователя, чтобы исключить
+            // параллельное создание токенов одной платформы.
+            $user = User::query()
+                ->lockForUpdate()
+                ->findOrFail($user->id);
+
+            // Отзываем все предыдущие активные токены платформы.
+            $user->apiTokens()
                 ->where('platform', $platform->value)
                 ->whereNull('revoked_at')
-                ->get();
-
-            foreach ($tokens as $apiToken) {
-                $apiToken->revoked_at = now();
-                $apiToken->save();
-            }
+                ->update([
+                    'revoked_at' => now(),
+                ]);
 
             $apiToken = new ApiToken([
                 'platform' => $platform,
@@ -46,7 +59,7 @@ class ApiTokenService
             $user->apiTokens()->save($apiToken);
 
             return $apiToken;
-        });
+        }, 3);
 
         return [
             'model' => $apiToken,
@@ -56,13 +69,13 @@ class ApiTokenService
 
     public function findValid(string $token): ?ApiToken
     {
-        return ApiToken::query()
-            ->where('token_hash', $this->hash($token))
-            ->whereNull('revoked_at')
-            ->where(function ($query) {
-                $query->whereNull('expires_at')
-                    ->orWhere('expires_at', '>', now());
-            })
+        return $this->validTokenQuery($token)->first();
+    }
+
+    public function findValidForUpdate(string $token): ?ApiToken
+    {
+        return $this->validTokenQuery($token)
+            ->lockForUpdate()
             ->first();
     }
 
@@ -71,5 +84,16 @@ class ApiTokenService
         $token->update([
             'last_used_at' => now(),
         ]);
+    }
+
+    private function validTokenQuery(string $token): Builder
+    {
+        return ApiToken::query()
+            ->where('token_hash', $this->hash($token))
+            ->whereNull('revoked_at')
+            ->where(function ($query) {
+                $query->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', now());
+            });
     }
 }

@@ -11,6 +11,7 @@ class MessengerAccount extends Model
     protected $fillable = [
         'user_id',
         'platform',
+        'api_token_id',
         'external_id',
         'username',
         'first_name',

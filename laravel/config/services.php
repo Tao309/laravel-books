@@ -40,4 +40,10 @@ return [
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 
+    'vk' => [
+        'token' => env('VK_GROUP_TOKEN'),
+        'group_id' => env('VK_GROUP_ID'),
+        'confirmation_token' => env('VK_CONFIRMATION_TOKEN'),
+        'secret_key' => env('VK_SECRET_KEY'),
+    ],
 ];

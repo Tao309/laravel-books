@@ -4,86 +4,149 @@ namespace App\Services\Messengers\Telegram;
 
 use App\Enums\MessengerPlatform;
 use App\Services\Messengers\MessengerCommandHandler;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class TelegramWebhookHandler
 {
+    private const MessengerPlatform PLATFORM = MessengerPlatform::Telegram;
+
     public function __construct(
         private readonly TelegramService $telegram,
         private readonly MessengerCommandHandler $commandHandler,
     ) {}
 
-    // Основной обработчик Telegram Update.
+    /**
+     * Основной обработчик Telegram Update.
+     */
     public function handle(array $update): void
     {
         if (isset($update['message'])) {
-            $this->handleMessage($update['message']);
+            if (is_array($update['message'])) {
+                $this->handleMessage($update['message']);
+            }
 
             return;
         }
 
         if (isset($update['callback_query'])) {
-            $this->handleCallback($update['callback_query']);
+            if (is_array($update['callback_query'])) {
+                $this->handleCallback($update['callback_query']);
+            }
         }
     }
 
-    // Обработка обычных сообщений.
+    /**
+     * Обработка обычных сообщений.
+     */
     private function handleMessage(array $message): void
     {
-        if (($message['chat']['type'] ?? null) !== 'private') {
+        $chat = $message['chat'] ?? null;
+        $from = $message['from'] ?? null;
+
+        if (! is_array($chat) || ! is_array($from)) {
             return;
         }
 
-        $telegramId = (string) $message['from']['id'];
-        $chatId = (string) $message['chat']['id'];
-        $text = trim($message['text'] ?? '');
+        if (($chat['type'] ?? null) !== 'private') {
+            return;
+        }
 
-        if ($text === '/start') {
-            $result = $this->commandHandler->start(
-                platform: MessengerPlatform::Telegram,
+        // Не реагируем на сообщения от ботов.
+        if ($from['is_bot'] ?? false) {
+            return;
+        }
+
+        $telegramId = (string) ($from['id'] ?? '');
+        $chatId = (string) ($chat['id'] ?? '');
+        $text = trim((string) ($message['text'] ?? ''));
+
+        if ($telegramId === '' || $chatId === '' || $text === '') {
+            return;
+        }
+
+        $result = match (true) {
+            preg_match('/^\/start(?:@\w+)?(?:\s|$)/iu', $text) === 1 => $this->commandHandler->start(
+                platform: self::PLATFORM,
                 externalId: $telegramId,
-            );
-        } else {
-            $result = $this->commandHandler->message(
-                platform: MessengerPlatform::Telegram,
+            ),
+
+            preg_match('/^\/auth(?:@\w+)?(?:\s|$)/iu', $text) === 1 => $this->commandHandler->message(
+                platform: self::PLATFORM,
+                externalId: $telegramId,
+                text: '/auth',
+            ),
+
+            default => $this->commandHandler->message(
+                platform: self::PLATFORM,
                 externalId: $telegramId,
                 text: $text,
-            );
-        }
+            ),
+        };
 
         $this->sendResult($chatId, $result);
     }
 
-    // Обработка нажатий Inline Keyboard.
+    /**
+     * Обработка нажатий Inline Keyboard.
+     */
     private function handleCallback(array $callback): void
     {
-        if (($callback['message']['chat']['type'] ?? null) !== 'private') {
+        $interactionId = (string) ($callback['id'] ?? '');
+
+        if ($interactionId === '') {
             return;
         }
 
-        // Сразу подтверждаем нажатие.
-        $this->telegram->answerInteraction(
-            interactionId: $callback['id'],
-        );
+        // Подтверждаем нажатие, чтобы Telegram убрал индикатор загрузки.
+        try {
+            $this->telegram->answerInteraction(
+                interactionId: $interactionId,
+            );
+        } catch (Throwable $exception) {
+            Log::warning('Unable to answer Telegram callback query', [
+                'exception' => $exception->getMessage(),
+            ]);
+        }
 
-        $telegramId = (string) $callback['from']['id'];
+        $message = $callback['message'] ?? null;
+        $from = $callback['from'] ?? null;
 
-        $chatId = (string) $callback['message']['chat']['id'];
+        if (! is_array($message) || ! is_array($from)) {
+            return;
+        }
 
-        $messageId = (string) $callback['message']['message_id'];
+        $chat = $message['chat'] ?? null;
 
-        $action = $callback['data'] ?? '';
+        if (! is_array($chat) || ($chat['type'] ?? null) !== 'private') {
+            return;
+        }
+
+        $telegramId = (string) ($from['id'] ?? '');
+        $chatId = (string) ($chat['id'] ?? '');
+        $messageId = (string) ($message['message_id'] ?? '');
+        $action = trim((string) ($callback['data'] ?? ''));
+
+        if (
+            $telegramId === ''
+            || $chatId === ''
+            || $messageId === ''
+            || $action === ''
+        ) {
+            return;
+        }
 
         $result = $this->commandHandler->callback(
-            platform: MessengerPlatform::Telegram,
+            platform: self::PLATFORM,
             externalId: $telegramId,
             action: $action,
         );
 
         if ($result['edit'] ?? false) {
             $this->editResult(
-                $chatId,
-                $messageId,
-                $result,
+                chatId: $chatId,
+                messageId: $messageId,
+                result: $result,
             );
 
             return;
@@ -92,55 +155,70 @@ class TelegramWebhookHandler
         $this->sendResult($chatId, $result);
     }
 
-    // Отправить результат обработки.
-    private function sendResult(
-        string $chatId,
-        array $result,
-    ): void {
+    /**
+     * Отправить результат обработки.
+     */
+    private function sendResult(string $chatId, array $result): void
+    {
+        $text = $result['text'] ?? null;
+
+        if (! is_string($text) || $text === '') {
+            return;
+        }
+
         $options = [];
 
-        if ($keyboard = $this->getKeyboard($result['keyboard'] ?? null)) {
+        $keyboard = $this->getKeyboard($result['keyboard'] ?? null);
+
+        if ($keyboard !== null) {
             $options['reply_markup'] = $keyboard;
         }
 
         $this->telegram->sendMessage(
             recipientId: $chatId,
-            text: $result['text'],
+            text: $text,
             options: $options,
         );
     }
 
-    // Редактировать существующее сообщение.
+    /**
+     * Редактировать существующее сообщение.
+     */
     private function editResult(
         string $chatId,
         string $messageId,
         array $result,
     ): void {
-        $options = [];
+        $text = $result['text'] ?? null;
 
-        if ($keyboard = $this->getKeyboard($result['keyboard'] ?? null)) {
-            $options['reply_markup'] = $keyboard;
-        } else {
-            $options['reply_markup'] = [
-                'inline_keyboard' => [],
-            ];
+        if (! is_string($text) || $text === '') {
+            return;
         }
+
+        $keyboard = $this->getKeyboard($result['keyboard'] ?? null);
 
         $this->telegram->editMessage(
             recipientId: $chatId,
             messageId: $messageId,
-            text: $result['text'],
-            options: $options,
+            text: $text,
+            options: [
+                'reply_markup' => $keyboard ?? [
+                    'inline_keyboard' => [],
+                ],
+            ],
         );
     }
 
-    // Получить клавиатуру по её идентификатору.
+    /**
+     * Получить клавиатуру по её идентификатору.
+     */
     private function getKeyboard(?string $name): ?array
     {
         return match ($name) {
             'main' => TelegramKeyboard::main(),
             'settings' => TelegramKeyboard::settings(),
             'back' => TelegramKeyboard::back(),
+            'confirm_logout' => TelegramKeyboard::confirmLogout(),
             default => null,
         };
     }

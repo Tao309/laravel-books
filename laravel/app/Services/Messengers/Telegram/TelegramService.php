@@ -3,15 +3,29 @@
 namespace App\Services\Messengers\Telegram;
 
 use App\Contracts\MessengerInterface;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class TelegramService implements MessengerInterface
 {
-    private string $apiUrl;
+    private readonly string $apiUrl;
+
+    private const int TIMEOUT = 10;
+
+    private const int CONNECT_TIMEOUT = 3;
 
     public function __construct()
     {
-        $token = config('services.telegram.token');
+        $token = (string) config('services.telegram.token');
+
+        if ($token === '') {
+            throw new RuntimeException(
+                'Telegram API token is not configured.'
+            );
+        }
 
         $this->apiUrl = "https://api.telegram.org/bot{$token}";
     }
@@ -47,35 +61,51 @@ class TelegramService implements MessengerInterface
         ?string $text = null,
         bool $alert = false,
     ): void {
-        $this->request('answerCallbackQuery', [
+        $params = [
             'callback_query_id' => $interactionId,
-            'text' => $text,
             'show_alert' => $alert,
-        ]);
+        ];
+
+        if ($text !== null) {
+            $params['text'] = $text;
+        }
+
+        $this->request('answerCallbackQuery', $params);
     }
 
-    /**
-     * Универсальный запрос к Telegram API.
-     */
     private function request(
         string $method,
         array $params = [],
     ): array {
-        $response = Http::post(
-            "{$this->apiUrl}/{$method}",
-            $params,
-        );
+        try {
+            $response = Http::acceptJson()
+                ->timeout(self::TIMEOUT)
+                ->connectTimeout(self::CONNECT_TIMEOUT)
+                ->post("{$this->apiUrl}/{$method}", $params)
+                ->throw();
 
-        $response->throw();
+            $result = $response->json();
 
-        $result = $response->json();
+            if (! is_array($result)) {
+                throw new RuntimeException(
+                    'Telegram API returned an invalid JSON response.'
+                );
+            }
 
-        if (! ($result['ok'] ?? false)) {
-            throw new \RuntimeException(
-                $result['description'] ?? 'Telegram API error.'
-            );
+            if (! ($result['ok'] ?? false)) {
+                throw new RuntimeException(
+                    $result['description'] ?? 'Telegram API error.'
+                );
+            }
+
+            return $result;
+        } catch (ConnectionException|RequestException $exception) {
+            Log::error('Telegram API request failed', [
+                'method' => $method,
+                'exception' => $exception->getMessage(),
+            ]);
+
+            throw $exception;
         }
-
-        return $result;
     }
 }

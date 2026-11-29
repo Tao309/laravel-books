@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class MessengerRateLimiter
 {
-    // Ограничение на 10 входящих событий за минуту
+    // Ограничение на 10 входящих событий за минуту.
     private const int MAX_ATTEMPTS = 10;
 
     private const int DECAY_SECONDS = 60;
@@ -46,10 +46,28 @@ class MessengerRateLimiter
         MessengerPlatform $platform,
         string $externalId,
     ): bool {
+        $decaySeconds = max(
+            1,
+            $this->availableIn($platform, $externalId),
+        );
+
         return Cache::add(
             $this->notificationKey($platform, $externalId),
             true,
-            self::DECAY_SECONDS,
+            $decaySeconds,
+        );
+    }
+
+    public function clear(
+        MessengerPlatform $platform,
+        string $externalId,
+    ): void {
+        RateLimiter::clear(
+            $this->key($platform, $externalId),
+        );
+
+        Cache::forget(
+            $this->notificationKey($platform, $externalId),
         );
     }
 
@@ -57,13 +75,17 @@ class MessengerRateLimiter
         MessengerPlatform $platform,
         string $externalId,
     ): string {
-        return 'messenger:rate-limit-notified:' . $platform->value . ':' . hash('sha256', $externalId);
+        return 'messenger:rate-limit-notified:'
+            . $platform->value . ':'
+            . hash('sha256', $externalId);
     }
 
     private function key(
         MessengerPlatform $platform,
         string $externalId,
     ): string {
-        return 'messenger:messages:' . $platform->value . ':' . hash('sha256', $externalId);
+        return 'messenger:messages:'
+            . $platform->value . ':'
+            . hash('sha256', $externalId);
     }
 }
