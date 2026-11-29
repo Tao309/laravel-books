@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\SourceProductUserDataController;
 use App\Http\Controllers\Api\TelegramWebhookController;
 use App\Http\Controllers\Api\UnlinkFromProductController;
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\ThrottleMessengerWebhook;
 use App\Http\Middleware\UserSecurity;
 use Illuminate\Support\Facades\Route;
 
@@ -36,7 +37,9 @@ Route::prefix('messenger')->group(function () {
     Route::post(
         'telegram/webhook',
         TelegramWebhookController::class
-    )->name('messenger.telegram.webhook');
+    )
+        ->middleware(ThrottleMessengerWebhook::class)
+        ->name('messenger.telegram.webhook');
 });
 
 $registerApiResource = function (string $uri, string $controller, array $except = [], array $only = []) {

@@ -11,6 +11,8 @@ use RuntimeException;
 class MessengerCommandHandler
 {
     public function __construct(
+        private readonly TokenAttemptLimiter $tokenAttemptLimiter,
+        private readonly MessengerRateLimiter $messengerRateLimiter,
         private readonly MessengerAuthService $auth,
     ) {}
 
@@ -19,6 +21,14 @@ class MessengerCommandHandler
         MessengerPlatform $platform,
         string $externalId,
     ): array {
+        if ($this->isRateLimited($platform, $externalId)) {
+            return [
+                'text' => null,
+                'keyboard' => null,
+                'edit' => false,
+            ];
+        }
+
         $account = $this->getAccount($platform, $externalId);
 
         if (! $account) {
@@ -46,6 +56,14 @@ class MessengerCommandHandler
         string $externalId,
         string $text,
     ): array {
+        if ($this->isRateLimited($platform, $externalId)) {
+            return [
+                'text' => null,
+                'keyboard' => null,
+                'edit' => false,
+            ];
+        }
+
         if (str_starts_with($text, '/')) {
             return [
                 'text' => 'Доступные команды: /start, /help',
@@ -67,7 +85,12 @@ class MessengerCommandHandler
         $account = $this->getAccount($platform, $externalId);
 
         if (! $account) {
-            return $this->start($platform, $externalId);
+            $this->setState($platform, $externalId, 'awaiting_token');
+
+            return [
+                'text' => 'Для начала работы введите ваш API Token.',
+                'keyboard' => null,
+            ];
         }
 
         return match ($text) {
@@ -82,17 +105,38 @@ class MessengerCommandHandler
         };
     }
 
-    // Авторизация по пользовательскому API-токену.
     private function authorize(
         MessengerPlatform $platform,
         string $externalId,
         string $token,
     ): array {
+        if ($this->tokenAttemptLimiter->tooManyAttempts(
+            $platform->value,
+            $externalId,
+        )) {
+            $seconds = $this->tokenAttemptLimiter->availableIn(
+                $platform->value,
+                $externalId,
+            );
+
+            $minutes = (int) ceil($seconds / 60);
+
+            return [
+                'text' => "Слишком много неудачных попыток. Попробуйте снова через {$minutes} мин.",
+                'keyboard' => null,
+            ];
+        }
+
         try {
             $this->auth->authorize(
                 platform: $platform,
                 externalId: $externalId,
                 inputToken: trim($token),
+            );
+
+            $this->tokenAttemptLimiter->clear(
+                $platform->value,
+                $externalId,
             );
 
             $this->forgetState($platform, $externalId);
@@ -102,6 +146,21 @@ class MessengerCommandHandler
                 'keyboard' => 'main',
             ];
         } catch (RuntimeException $exception) {
+            $this->tokenAttemptLimiter->hit(
+                $platform->value,
+                $externalId,
+            );
+
+            if ($this->tokenAttemptLimiter->tooManyAttempts(
+                $platform->value,
+                $externalId,
+            )) {
+                return [
+                    'text' => 'Слишком много неудачных попыток. Повторите попытку через 1 час.',
+                    'keyboard' => null,
+                ];
+            }
+
             return [
                 'text' => 'Не удалось авторизоваться. Проверьте токен или обратитесь к администратору.',
                 'keyboard' => null,
@@ -115,6 +174,14 @@ class MessengerCommandHandler
         string $externalId,
         string $action,
     ): array {
+        if ($this->isRateLimited($platform, $externalId)) {
+            return [
+                'text' => null,
+                'keyboard' => null,
+                'edit' => false,
+            ];
+        }
+
         $account = $this->getAccount($platform, $externalId);
 
         if (! $account) {
@@ -211,5 +278,18 @@ class MessengerCommandHandler
         string $externalId,
     ): string {
         return "messenger:{$platform->value}:{$externalId}";
+    }
+
+    private function isRateLimited(
+        MessengerPlatform $platform,
+        string $externalId,
+    ): bool {
+        if ($this->messengerRateLimiter->tooManyAttempts($platform, $externalId)) {
+            return true;
+        }
+
+        $this->messengerRateLimiter->hit($platform, $externalId);
+
+        return false;
     }
 }
