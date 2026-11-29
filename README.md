@@ -163,6 +163,30 @@ php artisan app:token-list {user_name}
 php artisan app:token-list runman1990
 ```
 
+### Продление срока действия токена
+
+Продлевает срок действия API-токенов пользователя для указанной платформы на заданное количество месяцев.
+
+Если токен ещё действует, месяцы добавляются к текущей дате окончания. Если срок действия истёк или не установлен, отсчёт начинается с текущей даты.
+
+Отозванные токены не продлеваются.
+
+```bash
+php artisan app:token-renew {user_name} {platform} {months}
+```
+Примеры:
+
+```bash
+# Продлить Telegram-токен на 1 месяц
+php artisan app:token-renew runman1990 telegram 1
+
+# Продлить VK-токен на 3 месяца
+php artisan app:token-renew runman1990 vk 3
+
+# Продлить MAX-токен на 12 месяцев
+php artisan app:token-renew runman1990 max 12
+```
+
 ### Отзыв токена
 
 Отзывает действующие API-токены пользователя для указанной платформы.
