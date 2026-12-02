@@ -41,7 +41,7 @@ return [
     ],
 
     'vk' => [
-        'token' => env('VK_GROUP_TOKEN'),
+        'token' => env('VK_API_TOKEN'),
         'group_id' => env('VK_GROUP_ID'),
         'confirmation_token' => env('VK_CONFIRMATION_TOKEN'),
         'secret_key' => env('VK_SECRET_KEY'),

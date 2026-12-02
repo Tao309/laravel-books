@@ -2,46 +2,41 @@
 
 namespace App\Console\Commands\ApiToken;
 
-use App\Enums\MessengerPlatform;
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 use function Laravel\Prompts\confirm;
+use function Laravel\Prompts\search;
+use function Laravel\Prompts\select;
+
+use Tao309\MessengerBot\Enums\MessengerPlatform;
 
 class RevokeApiTokenCommand extends Command
 {
     protected $signature = 'app:token-revoke
-                            {username : Имя пользователя}
-                            {platform : telegram, max или vk}';
+                            {username? : Имя пользователя}
+                            {bot_key? : Идентификатор бота}';
 
-    protected $description = 'Отозвать API-токен пользователя';
+    protected $description = 'Отозвать API-токены пользователя';
 
     public function handle(): int
     {
-        $userName = $this->argument('username');
+        $user = $this->resolveUser();
 
-        $platform = MessengerPlatform::tryFrom(
-            $this->argument('platform')
-        );
-
-        if (! $platform) {
-            $this->error('Неизвестная платформа. Доступны: telegram, max или vk.');
-
+        if (! $user) {
             return self::FAILURE;
         }
 
-        $user = User::query()
-            ->where('name', $userName)
-            ->first();
+        $bot = $this->resolveBot();
 
-        if (! $user) {
-            $this->error("Пользователь '{$userName}' не найден.");
-
+        if (! $bot) {
             return self::FAILURE;
         }
 
         $tokens = $user->apiTokens()
-            ->where('platform', $platform->value)
+            ->where('platform', $bot['platform']->value)
+            ->where('bot_key', $bot['bot_key'])
             ->whereNull('revoked_at')
             ->where(function ($query) {
                 $query->whereNull('expires_at')
@@ -50,26 +45,157 @@ class RevokeApiTokenCommand extends Command
             ->get();
 
         if ($tokens->isEmpty()) {
-            $this->warn("Действующих API-токенов для {$platform->value} не найдено.");
+            $this->warn(
+                "Действующих токенов для пользователя {$user->name} " .
+                "и бота {$bot['bot_key']} не найдено.",
+            );
 
             return self::SUCCESS;
         }
 
-        $this->warn("Найдено токенов: {$tokens->count()}");
+        $this->newLine();
 
-        if (! confirm('Отозвать токен(ы)?')) {
+        $this->warn("Найдено действующих токенов: {$tokens->count()}");
+
+        $this->table(
+            ['ID', 'Название', 'Платформа', 'Bot key', 'Дата окончания'],
+            $tokens->map(fn ($token) => [
+                $token->id,
+                $token->name ?? '-',
+                $token->platform->value,
+                $token->bot_key,
+                $token->expires_at?->format('d.m.Y H:i:s') ?? 'Без ограничения',
+            ])->toArray(),
+        );
+
+        if (! confirm('Отозвать найденные токены?', default: false)) {
             $this->info('Отзыв токенов отменён.');
 
             return self::SUCCESS;
         }
 
-        foreach ($tokens as $token) {
-            $token->revoked_at = now();
-            $token->save();
-        }
+        $tokenIds = $tokens->modelKeys();
 
-        $this->info("Отозвано токенов: {$tokens->count()}");
+        $revokedCount = DB::transaction(function () use ($user, $bot, $tokenIds) {
+            $lockedUser = User::query()
+                ->lockForUpdate()
+                ->findOrFail($user->id);
+
+            return $lockedUser->apiTokens()
+                ->whereIn('id', $tokenIds)
+                ->where('platform', $bot['platform']->value)
+                ->where('bot_key', $bot['bot_key'])
+                ->whereNull('revoked_at')
+                ->update([
+                    'revoked_at' => now(),
+                ]);
+        }, 3);
+
+        $this->info("Отозвано токенов: {$revokedCount}");
 
         return self::SUCCESS;
+    }
+
+    private function resolveUser(): ?User
+    {
+        $username = $this->argument('username');
+
+        if ($username !== null) {
+            $user = User::query()
+                ->where('name', $username)
+                ->first();
+
+            if (! $user) {
+                $this->error("Пользователь '{$username}' не найден.");
+
+                return null;
+            }
+
+            return $user;
+        }
+
+        $userId = search(
+            label: 'Найти пользователя',
+            placeholder: 'Введите имя пользователя',
+            options: function (string $value): array {
+                if (mb_strlen($value) < 2) {
+                    return [];
+                }
+
+                return User::query()
+                    ->where('name', 'like', "%{$value}%")
+                    ->orderBy('name')
+                    ->limit(20)
+                    ->pluck('name', 'id')
+                    ->all();
+            },
+        );
+
+        if ($userId === null || $userId === '') {
+            return null;
+        }
+
+        $user = User::query()->find($userId);
+
+        if (! $user) {
+            $this->error('Пользователь не найден.');
+
+            return null;
+        }
+
+        return $user;
+    }
+
+    private function resolveBot(): ?array
+    {
+        $bots = collect(config('messenger-bot.bots', []))
+            ->filter(fn (array $bot) => ($bot['enabled'] ?? false) === true)
+            ->map(function (array $bot, string $botKey): ?array {
+                $platform = MessengerPlatform::tryFrom(
+                    $bot['platform'] ?? '',
+                );
+
+                if (! $platform) {
+                    return null;
+                }
+
+                return [
+                    'bot_key' => $botKey,
+                    'platform' => $platform,
+                ];
+            })
+            ->filter()
+            ->all();
+
+        if ($bots === []) {
+            $this->error(
+                'Нет доступных включённых ботов в messenger-bot.bots.',
+            );
+
+            return null;
+        }
+
+        $botKey = $this->argument('bot_key');
+
+        if ($botKey !== null) {
+            if (! isset($bots[$botKey])) {
+                $this->error("Бот '{$botKey}' не найден или отключён.");
+
+                return null;
+            }
+
+            return $bots[$botKey];
+        }
+
+        $selectedBotKey = select(
+            label: 'Выберите бота',
+            options: collect($bots)
+                ->mapWithKeys(fn (array $bot, string $key) => [
+                    $key => "{$key} ({$bot['platform']->value})",
+                ])
+                ->all(),
+        );
+
+        return $bots[$selectedBotKey] ?? null;
     }
 }

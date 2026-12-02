@@ -12,11 +12,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name')->nullable();
+            $table->string('platform', 32);
+            $table->string('bot_key', 100);
 
-            // SHA-256 хеш для поиска и проверки токена
             $table->string('token_hash', 64)->unique();
 
-            // Исходный токен в зашифрованном виде
             $table->text('token');
 
             $table->timestamp('last_used_at')->nullable();
@@ -24,6 +24,11 @@ return new class extends Migration
             $table->timestamp('revoked_at')->nullable();
 
             $table->timestamps();
+
+            $table->index(
+                ['user_id', 'bot_key', 'platform'],
+                'api_tokens_user_bot_platform_index',
+            );
         });
     }
 

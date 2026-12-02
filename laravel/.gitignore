@@ -28,3 +28,4 @@ yarn-error.log
 /.env.local
 /.env.*.local
 /app/Console/Commands/Import/csv/
+/packages

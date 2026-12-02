@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 
 /**
  * @property int $id
- * @property string $code
+ * @property string|null $code
  * @property string $title
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

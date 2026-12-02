@@ -2,14 +2,16 @@
 
 namespace App\Services\Messengers;
 
-use App\Enums\MessengerPlatform;
 use App\Exceptions\InvalidApiTokenException;
 use App\Exceptions\MessengerAccountAlreadyLinkedException;
 use App\Models\MessengerAccount;
-use App\Services\MessengerAuthService;
 use Illuminate\Support\Facades\Cache;
+use Tao309\MessengerBot\Contracts\MessengerHandlerInterface;
+use Tao309\MessengerBot\Enums\MessengerPlatform;
+use Tao309\MessengerBot\RateLimiting\MessengerRateLimiter;
+use Tao309\MessengerBot\RateLimiting\TokenAttemptLimiter;
 
-class MessengerCommandHandler
+class MessengerCommandHandler implements MessengerHandlerInterface
 {
     private const STATE_AWAITING_TOKEN = 'awaiting_token';
 
@@ -24,25 +26,39 @@ class MessengerCommandHandler
     ) {}
 
     // Обработка команды /start.
-    public function start(
+    private function start(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
+        ?string $payload = null,
     ): array {
-        if ($this->isRateLimited($platform, $externalId)) {
-            return $this->rateLimitResponse($platform, $externalId);
+        if (! $this->consumeMessageAttempt($platform, $botKey, $externalId)) {
+            return $this->rateLimitResponse($platform, $botKey, $externalId);
         }
 
-        return $this->startResponse($platform, $externalId);
+        return $this->startResponse(
+            $platform,
+            $botKey,
+            $externalId,
+            $payload,
+        );
     }
 
     private function startResponse(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
+        ?string $payload = null,
     ): array {
-        $account = $this->getAccount($platform, $externalId);
+        $account = $this->getAccount($platform, $botKey, $externalId);
 
         if (! $account) {
-            $this->setState($platform, $externalId, 'awaiting_token');
+            $this->setState(
+                $platform,
+                $botKey,
+                $externalId,
+                self::STATE_AWAITING_TOKEN,
+            );
 
             return [
                 'text' => 'Для начала работы введите ваш API Token.',
@@ -50,7 +66,7 @@ class MessengerCommandHandler
             ];
         }
 
-        $this->forgetState($platform, $externalId);
+        $this->forgetState($platform, $botKey, $externalId);
 
         return [
             'text' => 'Добро пожаловать! Выберите действие:',
@@ -61,23 +77,36 @@ class MessengerCommandHandler
     // Обработка обычного сообщения.
     public function message(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
         string $text,
         array $profile = [],
     ): array {
         $text = trim($text);
 
-        if ($text === '/start') {
-            return $this->startResponse($platform, $externalId);
+        if (preg_match(
+            '/^\/start(?:\s+([A-Za-z0-9_-]{1,64}))?$/i',
+            $text,
+            $matches,
+        ) === 1) {
+            $payload = $matches[1] ?? null;
+
+            return $this->start(
+                $platform,
+                $botKey,
+                $externalId,
+                $payload,
+            );
         }
 
-        if ($this->isRateLimited($platform, $externalId)) {
-            return $this->rateLimitResponse($platform, $externalId);
+        if (! $this->consumeMessageAttempt($platform, $botKey, $externalId)) {
+            return $this->rateLimitResponse($platform, $botKey, $externalId);
         }
 
         if ($text === '/auth') {
             $this->setState(
                 $platform,
+                $botKey,
                 $externalId,
                 self::STATE_AWAITING_TOKEN,
             );
@@ -89,7 +118,7 @@ class MessengerCommandHandler
         }
 
         if ($text === '/help') {
-            $account = $this->getAccount($platform, $externalId);
+            $account = $this->getAccount($platform, $botKey, $externalId);
 
             return [
                 'text' => 'Доступные команды: /start, /auth, /help',
@@ -98,17 +127,24 @@ class MessengerCommandHandler
         }
 
         if (str_starts_with($text, '/')) {
+            $account = $this->getAccount(
+                $platform,
+                $botKey,
+                $externalId,
+            );
+
             return [
                 'text' => 'Неизвестная команда. Используйте /help.',
-                'keyboard' => 'main',
+                'keyboard' => $account ? 'main' : null,
             ];
         }
 
-        $state = $this->getState($platform, $externalId);
+        $state = $this->getState($platform, $botKey, $externalId);
 
         if ($state === self::STATE_AWAITING_TOKEN) {
             return $this->authorize(
                 $platform,
+                $botKey,
                 $externalId,
                 $text,
                 $profile,
@@ -122,11 +158,12 @@ class MessengerCommandHandler
             ];
         }
 
-        $account = $this->getAccount($platform, $externalId);
+        $account = $this->getAccount($platform, $botKey, $externalId);
 
         if (! $account) {
             $this->setState(
                 $platform,
+                $botKey,
                 $externalId,
                 self::STATE_AWAITING_TOKEN,
             );
@@ -144,67 +181,130 @@ class MessengerCommandHandler
     }
 
     // Авторизация по API-токену.
+    // Авторизация по API-токену.
     private function authorize(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
         string $token,
         array $profile = [],
     ): array {
-        if ($this->tokenAttemptLimiter->tooManyAttempts(
-            $platform,
-            $externalId,
-        )) {
-            return $this->tokenRateLimitResponse($platform, $externalId);
-        }
-
-        try {
-            $this->auth->authorize(
+        return $this->tokenAttemptLimiter
+            ->lock($platform, $botKey, $externalId)
+            ->block(5, function () use (
                 $platform,
+                $botKey,
                 $externalId,
                 $token,
                 $profile,
-            );
+            ): array {
+                if ($this->tokenAttemptLimiter->tooManyAttempts(
+                    $platform,
+                    $botKey,
+                    $externalId,
+                )) {
+                    return $this->tokenRateLimitResponse(
+                        $platform,
+                        $botKey,
+                        $externalId,
+                    );
+                }
 
-            $this->tokenAttemptLimiter->clear($platform, $externalId);
-            $this->forgetState($platform, $externalId);
+                try {
+                    $this->auth->authorize(
+                        $platform,
+                        $botKey,
+                        $externalId,
+                        $token,
+                        $profile,
+                    );
 
-            return [
-                'text' => 'Аккаунт успешно привязан!',
-                'keyboard' => 'main',
-            ];
-        } catch (MessengerAccountAlreadyLinkedException) {
-            return [
-                'text' => 'Этот аккаунт мессенджера уже привязан к другому пользователю или у вас уже есть привязанный аккаунт на этой платформе.',
-                'keyboard' => 'auth',
-            ];
-        } catch (InvalidApiTokenException) {
-            $this->tokenAttemptLimiter->hit($platform, $externalId);
+                    $this->tokenAttemptLimiter->clear(
+                        $platform,
+                        $botKey,
+                        $externalId,
+                    );
 
-            if ($this->tokenAttemptLimiter->tooManyAttempts(
-                $platform,
-                $externalId,
-            )) {
-                return $this->tokenRateLimitResponse($platform, $externalId);
-            }
+                    $this->forgetState(
+                        $platform,
+                        $botKey,
+                        $externalId,
+                    );
 
-            return [
-                'text' => 'Неверный API-токен. Проверьте его и попробуйте ещё раз.',
-                'keyboard' => 'auth',
-            ];
-        }
+                    return [
+                        'text' => 'Аккаунт успешно привязан!',
+                        'keyboard' => 'main',
+                    ];
+                } catch (MessengerAccountAlreadyLinkedException) {
+                    return [
+                        'text' => 'Этот аккаунт мессенджера уже привязан к другому пользователю или у вас уже есть привязанный аккаунт на этой платформе.',
+                        'keyboard' => 'auth',
+                    ];
+                } catch (InvalidApiTokenException) {
+                    $this->tokenAttemptLimiter->hit(
+                        $platform,
+                        $botKey,
+                        $externalId,
+                    );
+
+                    if ($this->tokenAttemptLimiter->tooManyAttempts(
+                        $platform,
+                        $botKey,
+                        $externalId,
+                    )) {
+                        return $this->tokenRateLimitResponse(
+                            $platform,
+                            $botKey,
+                            $externalId,
+                        );
+                    }
+
+                    return [
+                        'text' => 'Неверный API-токен. Проверьте его и попробуйте ещё раз.',
+                        'keyboard' => 'auth',
+                    ];
+                }
+            });
     }
 
     // Обработка нажатия кнопки.
     public function callback(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
         string $action,
     ): array {
-        if ($this->isRateLimited($platform, $externalId)) {
-            return $this->rateLimitResponse($platform, $externalId);
+        if (! $this->consumeMessageAttempt($platform, $botKey, $externalId)) {
+            return $this->rateLimitResponse($platform, $botKey, $externalId);
         }
 
-        $account = $this->getAccount($platform, $externalId);
+        if ($action === 'cancel_auth') {
+            return $this->getState($platform, $botKey, $externalId)
+            === self::STATE_AWAITING_TOKEN
+                ? $this->cancelAuthResponse($platform, $botKey, $externalId)
+                : [
+                    'text' => 'Запрос на смену API-токена уже завершён.',
+                    'keyboard' => 'main',
+                    'edit' => true,
+                ];
+        }
+
+        if ($action === 'auth') {
+            $this->setState(
+                $platform,
+                $botKey,
+                $externalId,
+                self::STATE_AWAITING_TOKEN,
+            );
+
+            return [
+                'text' => 'Введите ваш API Token для авторизации.',
+                'keyboard' => 'auth',
+                'edit' => true,
+            ];
+        }
+
+        $account = $this->getAccount($platform, $botKey, $externalId);
 
         if (! $account) {
             return [
@@ -227,13 +327,13 @@ class MessengerCommandHandler
             ],
 
             'products' => [
-                'text' => 'Ваши товары.',
+                'text' => 'Ваши товары будут тут.',
                 'keyboard' => 'back',
                 'edit' => true,
             ],
 
             'statistics' => [
-                'text' => 'Ваша статистика.',
+                'text' => 'Ваша статистика будет тут.',
                 'keyboard' => 'back',
                 'edit' => true,
             ],
@@ -246,26 +346,20 @@ class MessengerCommandHandler
 
             'logout' => $this->logoutConfirmationResponse(
                 $platform,
+                $botKey,
                 $externalId,
             ),
 
-            'confirm_logout' => $this->getState($platform, $externalId) === self::STATE_CONFIRM_LOGOUT
-                ? $this->logoutResponse($platform, $externalId)
+            'confirm_logout' => $this->getState($platform, $botKey, $externalId) === self::STATE_CONFIRM_LOGOUT
+                ? $this->logoutResponse($platform, $botKey, $externalId)
                 : $this->expiredLogoutResponse(),
 
-            'cancel_logout' => $this->getState($platform, $externalId) === 'confirm_logout'
-                ? $this->cancelLogoutResponse($platform, $externalId)
+            'cancel_logout' => $this->getState($platform, $botKey, $externalId) === self::STATE_CONFIRM_LOGOUT
+                ? $this->cancelLogoutResponse($platform, $botKey, $externalId)
                 : [
                     'text' => 'Нет активного запроса на отвязку аккаунта.',
                     'keyboard' => 'main',
                     'edit' => true,
-                ],
-
-            'cancel_auth' => $this->getState($platform, $externalId) === self::STATE_AWAITING_TOKEN
-                ? $this->cancelAuthResponse($platform, $externalId)
-                : [
-                    'text' => 'Запрос на смену API-токена уже завершён.',
-                    'keyboard' => 'main',
                 ],
 
             default => [
@@ -279,10 +373,12 @@ class MessengerCommandHandler
     // Получить привязанный аккаунт.
     private function getAccount(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): ?MessengerAccount {
         return MessengerAccount::query()
             ->where('platform', $platform)
+            ->where('bot_key', $botKey)
             ->where('external_id', $externalId)
             ->first();
     }
@@ -290,11 +386,12 @@ class MessengerCommandHandler
     // Управление временным состоянием пользователя.
     private function setState(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
         string $state,
     ): void {
         Cache::put(
-            $this->stateKey($platform, $externalId),
+            $this->stateKey($platform, $botKey, $externalId),
             $state,
             now()->addMinutes(self::STATE_TTL_MINUTES),
         );
@@ -302,68 +399,69 @@ class MessengerCommandHandler
 
     private function getState(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): ?string {
         return Cache::get(
-            $this->stateKey($platform, $externalId),
+            $this->stateKey($platform, $botKey, $externalId),
         );
     }
 
     private function forgetState(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): void {
         Cache::forget(
-            $this->stateKey($platform, $externalId),
+            $this->stateKey($platform, $botKey, $externalId),
         );
     }
 
     private function stateKey(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): string {
         return 'messenger:state:'
             . $platform->value . ':'
+            . $botKey . ':'
             . hash('sha256', $externalId);
     }
 
     // Ограничение количества запросов.
-    private function isRateLimited(
+    private function consumeMessageAttempt(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): bool {
-        if ($this->messengerRateLimiter->tooManyAttempts(
+        return $this->messengerRateLimiter->consume(
             $platform,
-            $externalId,
-        )) {
-            return true;
-        }
-
-        $this->messengerRateLimiter->hit(
-            $platform,
+            $botKey,
             $externalId,
         );
-
-        return false;
     }
 
     private function rateLimitResponse(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): array {
         if (! $this->messengerRateLimiter->shouldNotify(
             $platform,
+            $botKey,
             $externalId,
         )) {
             return [
                 'text' => null,
                 'keyboard' => null,
+                'keep_keyboard' => true,
                 'edit' => false,
             ];
         }
 
         $seconds = $this->messengerRateLimiter->availableIn(
             $platform,
+            $botKey,
             $externalId,
         );
 
@@ -406,8 +504,9 @@ class MessengerCommandHandler
             '',
             'Личные данные:',
             'Имя: ' . ($user?->name ?? 'Не указано'),
-            'Email: ' . ($user?->email ?? 'Не указан'),
+            //            'Email: ' . ($user?->email ?? 'Не указан'),
             "Платформа: {$account->platform->value}",
+            //            "Бот: {$account->bot_key}",
             'Username: ' . (
                 $account->username
                     ? '@' . $account->username
@@ -430,19 +529,21 @@ class MessengerCommandHandler
     // Проверка ожидания API-токена.
     public function isAwaitingToken(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): bool {
-        return $this->getState($platform, $externalId)
-            === self::STATE_AWAITING_TOKEN;
+        return $this->getState($platform, $botKey, $externalId) === self::STATE_AWAITING_TOKEN;
     }
 
     // Запрос подтверждения отвязки аккаунта.
     private function logoutConfirmationResponse(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): array {
         $this->setState(
             $platform,
+            $botKey,
             $externalId,
             self::STATE_CONFIRM_LOGOUT,
         );
@@ -457,13 +558,14 @@ class MessengerCommandHandler
     // Отмена отвязки аккаунта.
     private function cancelLogoutResponse(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): array {
-        if ($this->getState($platform, $externalId) !== self::STATE_CONFIRM_LOGOUT) {
+        if ($this->getState($platform, $botKey, $externalId) !== self::STATE_CONFIRM_LOGOUT) {
             return $this->expiredLogoutResponse();
         }
 
-        $this->forgetState($platform, $externalId);
+        $this->forgetState($platform, $botKey, $externalId);
 
         return [
             'text' => 'Отвязка аккаунта отменена.',
@@ -485,11 +587,12 @@ class MessengerCommandHandler
     // Отвязка аккаунта.
     private function logoutResponse(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): array {
-        $this->auth->logout($platform, $externalId);
+        $this->auth->logout($platform, $botKey, $externalId);
 
-        $this->forgetState($platform, $externalId);
+        $this->forgetState($platform, $botKey, $externalId);
 
         return [
             'text' => 'Аккаунт успешно отвязан. Для повторной привязки отправьте /start.',
@@ -501,10 +604,12 @@ class MessengerCommandHandler
     // Ограничение попыток авторизации.
     private function tokenRateLimitResponse(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): array {
         $seconds = $this->tokenAttemptLimiter->availableIn(
             $platform,
+            $botKey,
             $externalId,
         );
 
@@ -512,20 +617,62 @@ class MessengerCommandHandler
 
         return [
             'text' => "Слишком много неудачных попыток. Попробуйте снова через {$minutes} мин.",
-            'keyboard' => null,
+            'keyboard' => 'auth',
         ];
     }
 
     // Отмена смены API-токена.
     private function cancelAuthResponse(
         MessengerPlatform $platform,
+        string $botKey,
         string $externalId,
     ): array {
-        $this->forgetState($platform, $externalId);
+        $this->forgetState($platform, $botKey, $externalId);
+
+        $account = $this->getAccount($platform, $botKey, $externalId);
 
         return [
-            'text' => 'Смена API-токена отменена.',
-            'keyboard' => 'main',
+            'text' => $account
+                ? 'Смена API-токена отменена.'
+                : 'Авторизация отменена. Для начала работы отправьте /start.',
+            'keyboard' => $account ? 'main' : null,
+            'edit' => true,
         ];
+    }
+
+    public function isValidToken(
+        MessengerPlatform $platform,
+        string $botKey,
+        string $token,
+    ): bool {
+        return $this->auth->isValidToken(
+            $platform,
+            $botKey,
+            $token,
+        );
+    }
+
+    public function canAttemptToken(
+        MessengerPlatform $platform,
+        string $botKey,
+        string $externalId,
+    ): bool {
+        return ! $this->tokenAttemptLimiter->tooManyAttempts(
+            $platform,
+            $botKey,
+            $externalId,
+        );
+    }
+
+    public function isMessageRateLimited(
+        MessengerPlatform $platform,
+        string $botKey,
+        string $externalId,
+    ): bool {
+        return $this->messengerRateLimiter->tooManyAttempts(
+            $platform,
+            $botKey,
+            $externalId,
+        );
     }
 }

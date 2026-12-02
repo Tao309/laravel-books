@@ -27,8 +27,14 @@ use Laravel\Sanctum\PersonalAccessToken;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string|null $token_hash
+ * @property-read Collection<int, ApiToken> $apiTokens
+ * @property-read int|null $api_tokens_count
+ * @property-read Collection<int, MessengerAccount> $messengerAccounts
+ * @property-read int|null $messenger_accounts_count
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
+ * @property-read Collection<int, Role> $roles
+ * @property-read int|null $roles_count
  * @property-read Collection<int, PersonalAccessToken> $tokens
  * @property-read int|null $tokens_count
  *

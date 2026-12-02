@@ -17,11 +17,12 @@ return new class extends Migration
                 ->constrained('api_tokens')
                 ->nullOnDelete();
 
-            // telegram, max, vk
-            $table->string('platform', 32);
+            $table->string('platform', 32)->comment('telegram, max, vk');
 
-            // Внешний ID пользователя в мессенджере
-            $table->string('external_id');
+            $table->string('external_id', 100)
+                ->comment('Внешний ID пользователя в мессенджере');
+
+            $table->string('bot_key', 100);
 
             $table->string('username')->nullable();
             $table->string('first_name')->nullable();
@@ -30,11 +31,15 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Один внешний аккаунт нельзя привязать к разным пользователям
-            $table->unique(['platform', 'external_id']);
+            $table->unique(
+                ['bot_key', 'platform', 'external_id'],
+                'messenger_accounts_bot_platform_external_unique',
+            );
 
-            // Один пользователь может иметь только один аккаунт каждой платформы
-            $table->unique(['user_id', 'platform']);
+            $table->unique(
+                ['user_id', 'bot_key', 'platform'],
+                'messenger_accounts_user_bot_platform_unique',
+            );
         });
     }
 
