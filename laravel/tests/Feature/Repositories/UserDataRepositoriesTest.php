@@ -163,7 +163,7 @@ class UserDataRepositoriesTest extends TestCase
         $suffix = uniqid();
 
         return Shop::factory()->create([
-            Shop::PARAM_TYPE => 'repo-' . $suffix,
+            Shop::PARAM_CODE => 'repo-' . $suffix,
             Shop::PARAM_DOMAIN => 'repo-' . $suffix . '.test',
         ]);
     }

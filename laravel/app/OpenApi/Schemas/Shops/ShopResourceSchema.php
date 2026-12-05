@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
     schema: 'ShopResource',
     properties: [
         new OA\Property(property: 'id', type: 'integer', example: '1'),
-        new OA\Property(property: 'type', type: 'string', example: 'ozon'),
+        new OA\Property(property: 'code', type: 'string', example: 'ozon'),
         new OA\Property(property: 'domain', type: 'string', example: 'ozon.ru'),
         new OA\Property(property: 'url', type: 'string', example: 'https://www.ozon.ru'),
         new OA\Property(property: 'updated_at', type: 'string', example: '2026-09-10 10:10:19'),

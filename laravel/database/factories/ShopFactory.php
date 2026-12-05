@@ -13,7 +13,7 @@ class ShopFactory extends Factory
     public function definition(): array
     {
         return [
-            Shop::PARAM_TYPE => fake()->domainWord(),
+            Shop::PARAM_CODE => fake()->domainWord(),
             Shop::PARAM_DOMAIN => fake()->domainWord() . '.' . fake()->tld(),
         ];
     }
@@ -22,7 +22,7 @@ class ShopFactory extends Factory
     {
         return $this->state([
             Shop::PARAM_ID => 1,
-            Shop::PARAM_TYPE => 'ozon',
+            Shop::PARAM_CODE => 'ozon',
             Shop::PARAM_DOMAIN => 'ozon.ru',
         ]);
     }
@@ -31,7 +31,7 @@ class ShopFactory extends Factory
     {
         return $this->state([
             Shop::PARAM_ID => 2,
-            Shop::PARAM_TYPE => 'wildberries',
+            Shop::PARAM_CODE => 'wildberries',
             Shop::PARAM_DOMAIN => 'wildberries.ru',
         ]);
     }
@@ -40,7 +40,7 @@ class ShopFactory extends Factory
     {
         return $this->state([
             Shop::PARAM_ID => 3,
-            Shop::PARAM_TYPE => 'chitai-gorod',
+            Shop::PARAM_CODE => 'chitai-gorod',
             Shop::PARAM_DOMAIN => 'chitai-gorod.ru',
         ]);
     }

@@ -17,7 +17,7 @@ class ShopResource extends AbstractResource
     {
         return [
             Shop::PARAM_ID => $this->id,
-            Shop::PARAM_TYPE => $this->type,
+            Shop::PARAM_CODE => $this->code,
             Shop::PARAM_DOMAIN => $this->domain,
             Shop::PARAM_URL => $this->url,
             Model::UPDATED_AT => DateService::createFromDate($this->updated_at),

@@ -83,7 +83,7 @@ class ShopObserverCacheTest extends TestCase
     private function createShop(): Shop
     {
         return Shop::factory()->create([
-            Shop::PARAM_TYPE => 'obs-' . substr(uniqid(), -8),
+            Shop::PARAM_CODE => 'obs-' . substr(uniqid(), -8),
             Shop::PARAM_DOMAIN => 'obs-' . substr(uniqid(), -8) . '.example.com',
         ]);
     }

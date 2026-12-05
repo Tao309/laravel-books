@@ -100,9 +100,9 @@ class SimpleResourcesTest extends TestCase
                 'id', 'name', Model::UPDATED_AT, Model::CREATED_AT,
             ], [PublishingHouse::PARAM_NAME => 'Resource house']],
             'shop' => [ShopResource::class, Shop::class, [
-                'id', 'type', 'domain', 'url', Model::UPDATED_AT, Model::CREATED_AT,
+                'id', 'code', 'domain', 'url', Model::UPDATED_AT, Model::CREATED_AT,
             ], [
-                Shop::PARAM_TYPE => 'resource-shop',
+                Shop::PARAM_CODE => 'resource-shop',
                 Shop::PARAM_DOMAIN => 'resource.test',
             ]],
             'source product type' => [SourceProductTypeResource::class, SourceProductType::class, [

@@ -44,7 +44,7 @@ class ShopApiTest extends TestCase
     public function test_index_items_contain_type_domain_and_url(): void
     {
         Shop::factory()->create([
-            Shop::PARAM_TYPE => 'test-shop',
+            Shop::PARAM_CODE => 'test-shop',
             Shop::PARAM_DOMAIN => 'test-shop.ru',
             Shop::PARAM_URL => 'https://test-shop.ru',
         ]);
@@ -52,7 +52,7 @@ class ShopApiTest extends TestCase
         $this->apiGet('/api/shops')
             ->assertOk()
             ->assertJsonFragment([
-                'type' => 'test-shop',
+                'code' => 'test-shop',
                 'domain' => 'test-shop.ru',
                 'url' => 'https://test-shop.ru',
             ]);
@@ -68,7 +68,7 @@ class ShopApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.id', $shop->id)
-            ->assertJsonPath('data.type', $shop->type)
+            ->assertJsonPath('data.code', $shop->code)
             ->assertJsonPath('data.domain', $shop->domain);
     }
 
@@ -88,7 +88,7 @@ class ShopApiTest extends TestCase
     public function test_store_endpoint_is_not_registered(): void
     {
         $this->apiPost('/api/shops', [
-            Shop::PARAM_TYPE => 'ozon',
+            Shop::PARAM_CODE => 'ozon',
             Shop::PARAM_DOMAIN => 'ozon.ru',
         ])
             // Документация дефекта: незарегистрированный роут → Throwable-коллбэк → 500.

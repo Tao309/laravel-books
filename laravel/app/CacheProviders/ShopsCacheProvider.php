@@ -21,7 +21,7 @@ class ShopsCacheProvider extends CommonCacheProvider
         $validShopId = null;
 
         foreach ($this->get() as $shopData) {
-            if ($shopType && $shopData[Shop::PARAM_TYPE] === $shopType) {
+            if ($shopType && $shopData[Shop::PARAM_CODE] === $shopType) {
                 $validShopId = $shopData[Shop::PARAM_ID];
                 break;
             }
@@ -39,7 +39,7 @@ class ShopsCacheProvider extends CommonCacheProvider
         $validShopData = null;
 
         foreach ($this->get() as $shopData) {
-            if ($shopType && $shopData[Shop::PARAM_TYPE] === $shopType) {
+            if ($shopType && $shopData[Shop::PARAM_CODE] === $shopType) {
                 $validShopData = $shopData;
                 break;
             }
@@ -51,14 +51,14 @@ class ShopsCacheProvider extends CommonCacheProvider
 
         return new Shop([
             Shop::PARAM_DOMAIN => $validShopData['domain'],
-            Shop::PARAM_TYPE => $validShopData['type'],
+            Shop::PARAM_CODE => $validShopData['code'],
             Shop::PARAM_URL => $validShopData['url'],
         ])->setAttribute(Shop::PARAM_ID, $validShopData['id']);
     }
 
     protected function generateData(): array
     {
-        return Shop::all([Shop::PARAM_ID, Shop::PARAM_DOMAIN, Shop::PARAM_TYPE, Shop::PARAM_URL])
+        return Shop::all([Shop::PARAM_ID, Shop::PARAM_DOMAIN, Shop::PARAM_CODE, Shop::PARAM_URL])
             ->toArray();
     }
 }

@@ -15,7 +15,7 @@ class ShopsDatabaseTest extends TestCase
     {
         $this->assertTrue(Schema::hasTable('shops'));
 
-        $model = Shop::factory()->create(['type' => 'shop-test', 'domain' => 'example.com', 'url' => 'https://example.com']);
+        $model = Shop::factory()->create(['code' => 'shop-test', 'domain' => 'example.com', 'url' => 'https://example.com']);
 
         $this->assertModelExists($model);
         $this->assertDatabaseHas('shops', ['id' => $model->id]);

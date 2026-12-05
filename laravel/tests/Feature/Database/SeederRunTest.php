@@ -82,12 +82,12 @@ class SeederRunTest extends TestCase
         ]);
         $this->assertDatabaseHas(Shop::TABLE_NAME, [
             Shop::PARAM_ID => 1,
-            Shop::PARAM_TYPE => 'ozon',
+            Shop::PARAM_CODE => 'ozon',
             Shop::PARAM_DOMAIN => 'ozon.ru',
         ]);
         $this->assertDatabaseHas(Shop::TABLE_NAME, [
             Shop::PARAM_ID => 5,
-            Shop::PARAM_TYPE => 'ffan',
+            Shop::PARAM_CODE => 'ffan',
         ]);
         $this->assertDatabaseCount(PaperType::TABLE_NAME, 0);
     }
@@ -130,10 +130,10 @@ class SeederRunTest extends TestCase
         }
 
         $ozonShop = Shop::query()
-            ->where(Shop::PARAM_TYPE, 'ozon')
+            ->where(Shop::PARAM_CODE, 'ozon')
             ->firstOrFail();
         $wildberriesShop = Shop::query()
-            ->where(Shop::PARAM_TYPE, 'wildberries')
+            ->where(Shop::PARAM_CODE, 'wildberries')
             ->firstOrFail();
         $this->app->make(SessionShopService::class)->setShop($ozonShop);
 

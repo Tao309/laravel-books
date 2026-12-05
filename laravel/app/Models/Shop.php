@@ -46,7 +46,7 @@ class Shop extends Model
 
     public const string PARAM_ID = 'id';
 
-    public const string PARAM_TYPE = 'type';
+    public const string PARAM_CODE = 'code';
 
     public const string PARAM_DOMAIN = 'domain';
 
@@ -55,7 +55,7 @@ class Shop extends Model
     protected $table = self::TABLE_NAME;
 
     protected $fillable = [
-        self::PARAM_TYPE,
+        self::PARAM_CODE,
         self::PARAM_DOMAIN,
         self::PARAM_URL,
     ];

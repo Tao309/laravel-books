@@ -46,7 +46,7 @@ class FactoryStatesDatabaseTest extends TestCase
         $this->assertNotEmpty($house->name);
         $this->assertNotEmpty($sourceType->code);
         $this->assertNotSame($sourceType->code, $sourceType->name);
-        $this->assertNotEmpty($shop->type);
+        $this->assertNotEmpty($shop->code);
         $this->assertNotEmpty($shop->domain);
     }
 
@@ -57,7 +57,7 @@ class FactoryStatesDatabaseTest extends TestCase
         $chitaiGorod = Shop::factory()->chitaiGorod()->create();
 
         $this->assertSame(1, $ozon->id);
-        $this->assertSame('ozon', $ozon->type);
+        $this->assertSame('ozon', $ozon->code);
         $this->assertSame('ozon.ru', $ozon->domain);
         $this->assertSame(2, $wb->id);
         $this->assertSame('wildberries', $wb->type);

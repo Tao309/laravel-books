@@ -74,6 +74,10 @@ class Product extends Model
 
     public const string PARAM_TITLE = 'title';
 
+    public const string PARAM_IMAGE = 'image';
+
+    public const string PARAM_URL = 'url';
+
     /**
      * @property int|null $min_price
      */

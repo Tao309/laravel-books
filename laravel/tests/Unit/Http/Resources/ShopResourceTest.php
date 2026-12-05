@@ -15,7 +15,7 @@ class ShopResourceTest extends TestCase
     public function test_resource_resolves_to_array(): void
     {
         $model = Shop::factory()->create([
-            'type' => 't-' . substr(uniqid(), -8),
+            'code' => 't-' . substr(uniqid(), -8),
             'domain' => 'example.com',
             'url' => 'https://example.com',
         ]);

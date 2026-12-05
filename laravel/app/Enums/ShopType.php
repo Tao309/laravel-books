@@ -11,4 +11,5 @@ enum ShopType: string
     case ChitaiGorod = 'chitai-gorod';
     case Ffan = 'ffan';
     case Knigofan = 'knigofan';
+    case Libhammer = 'libhammer';
 }

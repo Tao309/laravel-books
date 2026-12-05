@@ -80,7 +80,7 @@ class ComplexResourcesTest extends TestCase
                 PublishingHouse::PARAM_NAME => 'Collection house',
             ]],
             'shops' => [ShopsResourceCollection::class, ShopResource::class, Shop::class, [
-                Shop::PARAM_TYPE => 'collection-shop',
+                Shop::PARAM_CODE => 'collection-shop',
                 Shop::PARAM_DOMAIN => 'collection.test',
             ]],
             'source product types' => [SourceProductTypesResourceCollection::class, SourceProductTypeResource::class, SourceProductType::class, [
@@ -242,7 +242,7 @@ class ComplexResourcesTest extends TestCase
         $this->assertSame(321, $data['min_price']);
 
         $product->setRelation('shop', Shop::factory()->make([
-            Shop::PARAM_TYPE => 'same-shop',
+            Shop::PARAM_CODE => 'same-shop',
             Shop::PARAM_DOMAIN => 'same.test',
         ]));
         $data = (new SameProductResource($product))->resolve(new Request);

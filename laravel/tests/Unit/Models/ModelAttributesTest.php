@@ -64,7 +64,7 @@ class ModelAttributesTest extends TestCase
             ]],
             'publishing brand' => [PublishingBrand::class, 'publishing_brands', ['name'], [], []],
             'publishing house' => [PublishingHouse::class, 'publishing_houses', ['name'], [], []],
-            'shop' => [Shop::class, 'shops', ['type', 'domain', 'url'], [], []],
+            'shop' => [Shop::class, 'shops', ['code', 'domain', 'url'], [], []],
             'source product' => [SourceProduct::class, 'source_products', [
                 'title', 'source_product_type_id', 'user_created_id', 'on_sale_count',
             ], ['source_product_type_id', 'user_created_id'], []],
