@@ -24,15 +24,21 @@ class SessionShopService
         return $instance->shop->id;
     }
 
+    public static function isWildberriesShopType(): bool
+    {
+        $instance = App::make(SessionShopService::class);
+
+        if (! $instance->shop || ! $instance->shop->id) {
+            throw new AccessDeniedHttpException('Shop for session is not set');
+        }
+
+        return $instance->shop->type === ShopType::Wildberries->value;
+    }
+
     public function setShop(Shop $shop): static
     {
         $this->shop = $shop;
 
         return $this;
-    }
-
-    public function isWildberriesShopType(): bool
-    {
-        return $this->shop->type === ShopType::Wildberries->value;
     }
 }

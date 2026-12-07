@@ -304,8 +304,12 @@ class ProductRepository implements RepositoryInterface
     {
         return Product::query()
             ->where(Product::PARAM_SHOP_ID, SessionShopService::getShopId())
-            ->whereIn(Product::PARAM_SHOP_PRODUCT_ID, $shopProductIds)
-            ->with(Product::PARAM_PRICES)
-            ->get();
+            ->whereIn(
+                SessionShopService::isWildberriesShopType()
+                    ? Product::PARAM_SHOP_PRODUCT_CODE
+                    : Product::PARAM_SHOP_PRODUCT_ID,
+                $shopProductIds
+            )
+            ->with(Product::PARAM_PRICES)->get();
     }
 }
