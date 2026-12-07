@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductUserDataController;
 use App\Http\Controllers\Api\PublishingBrandController;
 use App\Http\Controllers\Api\PublishingHouseController;
+use App\Http\Controllers\Api\SaveParsedProductsController;
 use App\Http\Controllers\Api\ShopController;
 use App\Http\Controllers\Api\SourceProductController;
 use App\Http\Controllers\Api\SourceProductsByBrandCodeController;
@@ -99,4 +100,8 @@ Route::middleware([UserSecurity::class, RoleCode::USER->getMiddlewarePath()])->g
     // > brands
     $registerApiResource('/brands', BrandController::class, except: ['create', 'edit']);
     // < brands
+
+    // > parsed products
+    Route::post('/save_parsed_products', SaveParsedProductsController::class);
+    // < parsed products
 });

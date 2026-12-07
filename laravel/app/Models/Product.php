@@ -78,6 +78,8 @@ class Product extends Model
 
     public const string PARAM_URL = 'url';
 
+    public const string PARAM_IS_PARSED = 'is_parsed';
+
     /**
      * @property int|null $min_price
      */
