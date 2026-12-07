@@ -44,7 +44,7 @@ class ProductPrice extends Model
 
     protected $table = self::TABLE_NAME;
 
-    protected $primaryKey = [self::PARAM_PRODUCT_ID, self::PARAM_USER_ID];
+    protected $primaryKey = [self::PARAM_PRODUCT_ID, self::PARAM_USER_ID, self::PARAM_DATE];
 
     public $incrementing = false;
 
