@@ -22,23 +22,25 @@ use Illuminate\Support\Facades\Auth;
  * @property string $shop_product_id
  * @property string|null $shop_product_code
  * @property string $title
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  * @property string|null $source_type
  * @property int|null $source_id
  * @property int $shop_id
  * @property int|null $city_id
  * @property int $user_created_id
- * @property-read City|null $city
- * @property-read Collection<int, ProductPrice> $prices
+ * @property string|null $image
+ * @property string|null $url
+ * @property int $is_parsed
+ * @property-read \App\Models\City|null $city
+ * @property-read Collection<int, \App\Models\ProductPrice> $prices
  * @property-read int|null $prices_count
- * @property-read ProductUserData|null $productUserData
- * @property-read Shop $shop
+ * @property-read \App\Models\ProductUserData|null $productUserData
+ * @property-read \App\Models\Shop $shop
  * @property-read Model|\Eloquent|null $source
- * @property-read Collection<int, ProductStock> $stocks
+ * @property-read Collection<int, \App\Models\ProductStock> $stocks
  * @property-read int|null $stocks_count
- * @property-read User $userCreated
- *
+ * @property-read \App\Models\User $userCreated
  * @method static \Database\Factories\ProductFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product newQuery()
@@ -46,6 +48,8 @@ use Illuminate\Support\Facades\Auth;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereCityId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereImage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereIsParsed($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereShopId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereShopProductCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereShopProductId($value)
@@ -53,8 +57,8 @@ use Illuminate\Support\Facades\Auth;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereSourceType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUserCreatedId($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(ProductResource::class)]

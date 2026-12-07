@@ -32,7 +32,7 @@ class SessionShopService
             throw new AccessDeniedHttpException('Shop for session is not set');
         }
 
-        return $instance->shop->type === ShopType::Wildberries->value;
+        return $instance->shop->code === ShopType::Wildberries->value;
     }
 
     public function setShop(Shop $shop): static

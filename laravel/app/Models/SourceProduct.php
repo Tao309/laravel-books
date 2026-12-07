@@ -25,13 +25,12 @@ use Illuminate\Support\Facades\Auth;
  * @property int $user_created_id
  * @property int $on_sale_count
  * @property int|null $brand_id
- * @property-read Brand|null $brand
- * @property-read Collection<int, Product> $products
+ * @property-read \App\Models\Brand|null $brand
+ * @property-read Collection<int, \App\Models\Product> $products
  * @property-read int|null $products_count
- * @property-read SourceProductType $sourceProductType
- * @property-read SourceProductUserData|null $sourceProductUserData
- * @property-read User $userCreated
- *
+ * @property-read \App\Models\SourceProductType $sourceProductType
+ * @property-read \App\Models\SourceProductUserData|null $sourceProductUserData
+ * @property-read \App\Models\User $userCreated
  * @method static \Database\Factories\SourceProductFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProduct newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProduct newQuery()
@@ -44,7 +43,6 @@ use Illuminate\Support\Facades\Auth;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProduct whereTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProduct whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProduct whereUserCreatedId($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(SourceProductResource::class)]

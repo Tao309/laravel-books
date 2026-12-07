@@ -17,8 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $comment
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read SourceProduct $book
- *
+ * @property-read \App\Models\SourceProduct $book
  * @method static \Database\Factories\SourceProductUserDataFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProductUserData newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProductUserData newQuery()
@@ -29,7 +28,6 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProductUserData whereSourceProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProductUserData whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SourceProductUserData whereUserId($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(SourceProductUserDataResource::class)]

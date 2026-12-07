@@ -310,6 +310,7 @@ class ProductRepository implements RepositoryInterface
                     : Product::PARAM_SHOP_PRODUCT_ID,
                 $shopProductIds
             )
-            ->with(Product::PARAM_PRICES)->get();
+            ->with(Product::PARAM_PRICES)
+            ->get();
     }
 }

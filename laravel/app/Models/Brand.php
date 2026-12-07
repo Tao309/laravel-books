@@ -19,7 +19,6 @@ use Illuminate\Support\Str;
  * @property string $title
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- *
  * @method static \Database\Factories\BrandFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Brand newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Brand newQuery()
@@ -29,7 +28,6 @@ use Illuminate\Support\Str;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Brand whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Brand whereTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Brand whereUpdatedAt($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(BrandResource::class)]

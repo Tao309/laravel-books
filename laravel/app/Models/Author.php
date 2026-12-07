@@ -19,9 +19,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $last_name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, Book> $books
+ * @property-read Collection<int, \App\Models\Book> $books
  * @property-read int|null $books_count
- *
  * @method static \Database\Factories\AuthorFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Author newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Author newQuery()
@@ -31,7 +30,6 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Author whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Author whereLastName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Author whereUpdatedAt($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(AuthorResource::class)]

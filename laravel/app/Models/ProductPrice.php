@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int $price
  * @property Carbon $date
- *
  * @method static \Database\Factories\ProductPriceFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice newQuery()
@@ -23,7 +22,6 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice wherePrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereUserId($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(ProductPriceResource::class)]

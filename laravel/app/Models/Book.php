@@ -40,18 +40,17 @@ use Illuminate\Support\Facades\Auth;
  * @property int|null $publishing_brand_id
  * @property int|null $book_series_id
  * @property int $user_created_id
- * @property-read Collection<int, Author> $authors
+ * @property-read Collection<int, \App\Models\Author> $authors
  * @property-read int|null $authors_count
- * @property-read BindingType $bindingType
- * @property-read BookSeries|null $bookSeries
- * @property-read BookUserData|null $bookUserData
- * @property-read PaperType|null $paperType
- * @property-read Collection<int, Product> $products
+ * @property-read \App\Models\BindingType $bindingType
+ * @property-read \App\Models\BookSeries|null $bookSeries
+ * @property-read \App\Models\BookUserData|null $bookUserData
+ * @property-read \App\Models\PaperType|null $paperType
+ * @property-read Collection<int, \App\Models\Product> $products
  * @property-read int|null $products_count
- * @property-read PublishingBrand|null $publishingBrand
- * @property-read PublishingHouse|null $publishingHouse
- * @property-read User $userCreated
- *
+ * @property-read \App\Models\PublishingBrand|null $publishingBrand
+ * @property-read \App\Models\PublishingHouse|null $publishingHouse
+ * @property-read \App\Models\User $userCreated
  * @method static \Database\Factories\BookFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Book newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Book newQuery()
@@ -78,7 +77,6 @@ use Illuminate\Support\Facades\Auth;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Book whereTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Book whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Book whereUserCreatedId($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(BookResource::class)]

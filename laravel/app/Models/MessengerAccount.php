@@ -19,9 +19,8 @@ use Tao309\MessengerBot\Enums\MessengerPlatform;
  * @property Carbon|null $linked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ApiToken|null $apiToken
- * @property-read User $user
- *
+ * @property-read \App\Models\ApiToken|null $apiToken
+ * @property-read \App\Models\User $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MessengerAccount newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MessengerAccount newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MessengerAccount query()
@@ -36,7 +35,6 @@ use Tao309\MessengerBot\Enums\MessengerPlatform;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MessengerAccount whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MessengerAccount whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MessengerAccount whereUsername($value)
- *
  * @mixin \Eloquent
  */
 class MessengerAccount extends Model

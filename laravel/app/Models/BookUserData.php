@@ -18,8 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $comment
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Book $book
- *
+ * @property-read \App\Models\Book $book
  * @method static \Database\Factories\BookUserDataFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookUserData newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookUserData newQuery()
@@ -31,7 +30,6 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookUserData whereReleaseDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookUserData whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookUserData whereUserId($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(BookUserDataResource::class)]

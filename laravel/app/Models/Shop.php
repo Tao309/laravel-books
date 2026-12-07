@@ -15,23 +15,21 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property string $type
+ * @property string $code
  * @property string $domain
  * @property string|null $url
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- *
  * @method static \Database\Factories\ShopFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereDomain($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereUrl($value)
- *
  * @mixin \Eloquent
  */
 #[UseResource(ShopResource::class)]
