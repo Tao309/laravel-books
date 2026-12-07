@@ -94,7 +94,7 @@ Route::middleware([
     // < source_products
 
     // > products
-    Route::get('/products/price-history', ProductPriceHistoryController::class);
+    Route::post('/products/price-history', ProductPriceHistoryController::class);
     $registerApiResource('/products', ProductController::class, except: ['create', 'edit']);
     Route::get('/product_user_data/{product_id}', [ProductUserDataController::class, 'show']);
 
