@@ -7,3 +7,6 @@ Route::get('/', function () {
 
     return view('welcome');
 });
+
+Route::view('/parser/install', 'parser.install')
+    ->name('parser.install');
