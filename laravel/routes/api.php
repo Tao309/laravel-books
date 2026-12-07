@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\LinkBookController;
 use App\Http\Controllers\Api\LinkSourceProductController;
 use App\Http\Controllers\Api\MassSaveProductController;
 use App\Http\Controllers\Api\PaperTypeController;
+use App\Http\Controllers\Api\ParserConfigController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductUserDataController;
 use App\Http\Controllers\Api\PublishingBrandController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Api\SourceProductTypeController;
 use App\Http\Controllers\Api\SourceProductUserDataController;
 use App\Http\Controllers\Api\UnlinkFromProductController;
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\CheckShopSecurity;
 use App\Http\Middleware\UserSecurity;
 use Illuminate\Support\Facades\Route;
 
@@ -60,7 +62,11 @@ $registerApiResource = function (string $uri, string $controller, array $except 
     }
 };
 
-Route::middleware([UserSecurity::class, RoleCode::USER->getMiddlewarePath()])->group(function () use ($registerApiResource) {
+Route::middleware([
+    UserSecurity::class,
+    CheckShopSecurity::class,
+    RoleCode::USER->getMiddlewarePath(),
+])->group(function () use ($registerApiResource) {
     Route::get('/config', ConfigController::class);
 
     $registerApiResource('/cities', ProductController::class, except: ['create', 'edit', 'show']);
@@ -105,3 +111,7 @@ Route::middleware([UserSecurity::class, RoleCode::USER->getMiddlewarePath()])->g
     Route::post('/save_parsed_products', SaveParsedProductsController::class);
     // < parsed products
 });
+
+// > parser
+Route::get('/parser/config', ParserConfigController::class);
+// < parser
