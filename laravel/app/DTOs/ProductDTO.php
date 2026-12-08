@@ -13,7 +13,7 @@ class ProductDTO extends AbstractDTO
 {
     public function __construct(
         public string $shopProductId,
-        public string $shopProductIdOld,
+        public ?string $shopProductIdOld,
         public string $title,
         public array $shop,
         public ?array $city,
