@@ -152,7 +152,6 @@ class ProductSeeder extends AbstractSeeder
 
         $this->repo->create(ProductDTO::fromArray([
             Product::PARAM_SHOP_PRODUCT_ID => '3300252850',
-            Product::PARAM_SHOP_PRODUCT_CODE => '1894528868',
             Product::PARAM_TITLE => 'Ловец Чудес #2 (без цен и стоков)',
 
             Product::PARAM_BOOK => [
@@ -180,7 +179,6 @@ class ProductSeeder extends AbstractSeeder
 
         $this->repo->create(ProductDTO::fromArray([
             Product::PARAM_SHOP_PRODUCT_ID => '3315320967',
-            Product::PARAM_SHOP_PRODUCT_CODE => '1903147507',
             Product::PARAM_TITLE => 'Хтонь за околицей. Книга первая',
 
             Product::PARAM_BOOK => [

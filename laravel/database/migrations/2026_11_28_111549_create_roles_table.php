@@ -30,49 +30,6 @@ return new class extends Migration
             $table->primary(['user_id', 'role_id']);
         });
 
-        DB::table(Role::TABLE_NAME)->insertOrIgnore([
-            [
-                'code' => RoleCode::ADMIN,
-                'title' => 'Admin',
-                'date_created' => now(),
-            ],
-            [
-                'code' => RoleCode::USER,
-                'title' => 'User',
-                'date_created' => now(),
-            ],
-            [
-                'code' => RoleCode::API,
-                'title' => 'API',
-                'date_created' => now(),
-            ],
-            [
-                'code' => RoleCode::BOT,
-                'title' => 'Bot',
-                'date_created' => now(),
-            ],
-            [
-                'code' => RoleCode::MODERATOR,
-                'title' => 'Moderator',
-                'date_created' => now(),
-            ],
-            [
-                'code' => RoleCode::MANAGER,
-                'title' => 'Manager',
-                'date_created' => now(),
-            ],
-            [
-                'code' => RoleCode::CONTENT_MANAGER,
-                'title' => 'Content Manager',
-                'date_created' => now(),
-            ],
-            [
-                'code' => RoleCode::CUSTOMER,
-                'title' => 'Customer',
-                'date_created' => now(),
-            ],
-        ]);
-
         $adminRoleId = DB::table(Role::TABLE_NAME)
             ->where(Role::PARAM_CODE, RoleCode::ADMIN)
             ->value(Role::PARAM_ID);

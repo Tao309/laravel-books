@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $qty
  * @property Carbon $date
  * @property array<array-key, mixed>|null $log
+ *
  * @method static \Database\Factories\ProductStockFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock newQuery()
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock whereQty($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock whereUserId($value)
+ *
  * @mixin \Eloquent
  */
 #[UseResource(ProductStockResource::class)]

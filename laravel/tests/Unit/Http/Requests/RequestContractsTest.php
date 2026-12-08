@@ -68,7 +68,6 @@ class RequestContractsTest extends TestCase
         ];
 
         $productCommon = [
-            Product::PARAM_SHOP_PRODUCT_CODE,
             Product::PARAM_TITLE,
             Product::PARAM_CITY . '.' . City::PARAM_ID,
             Product::PARAM_BOOK . '.' . Book::PARAM_ID,

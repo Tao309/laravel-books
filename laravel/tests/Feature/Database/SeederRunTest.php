@@ -161,12 +161,10 @@ class SeederRunTest extends TestCase
         ]);
         $this->assertDatabaseHas(Product::TABLE_NAME, [
             Product::PARAM_SHOP_PRODUCT_ID => '3300252850',
-            Product::PARAM_SHOP_PRODUCT_CODE => '1894528868',
             Product::PARAM_SHOP_ID => $wildberriesShop->id,
         ]);
         $this->assertDatabaseHas(Product::TABLE_NAME, [
             Product::PARAM_SHOP_PRODUCT_ID => '3315320967',
-            Product::PARAM_SHOP_PRODUCT_CODE => '1903147507',
             Product::PARAM_SHOP_ID => $wildberriesShop->id,
         ]);
 

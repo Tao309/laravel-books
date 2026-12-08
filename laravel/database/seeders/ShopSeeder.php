@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ShopType;
 use App\Models\Shop;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,13 @@ class ShopSeeder extends AbstractSeeder
                 Shop::PARAM_DOMAIN => 'ffan.ru',
                 Model::CREATED_AT => Carbon::now(),
                 Model::UPDATED_AT => Carbon::now(),
+            ],
+            [
+                Shop::PARAM_ID => 6,
+                Shop::PARAM_CODE => ShopType::Libhammer->value,
+                Shop::PARAM_DOMAIN => 'libhammer.ru',
+                Model::UPDATED_AT => Carbon::now(),
+                Model::CREATED_AT => Carbon::now(),
             ],
         ]);
 

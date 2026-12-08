@@ -15,7 +15,6 @@ class SameProductResource extends AbstractResource
         return [
             Product::PARAM_ID => $this->offsetGet(Product::PARAM_ID),
             Product::PARAM_SHOP_PRODUCT_ID => $this->offsetGet(Product::PARAM_SHOP_PRODUCT_ID),
-            Product::PARAM_SHOP_PRODUCT_CODE => $this->offsetGet(Product::PARAM_SHOP_PRODUCT_CODE),
             Product::PARAM_TITLE => $this->offsetGet(Product::PARAM_TITLE),
             Product::PARAM_MIN_PRICE => $this->resource->getAttribute(Product::PARAM_MIN_PRICE),
 

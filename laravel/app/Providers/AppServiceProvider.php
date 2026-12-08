@@ -44,9 +44,7 @@ class AppServiceProvider extends ServiceProvider
         DB::listen(function (QueryExecuted $query) {
             Log::channel('sql')->debug('SQL Query', [
                 'sql' => $query->sql,
-                'bindings' => $query->bindings,
                 'time_ms' => $query->time,
-                'raw_sql' => $query->toRawSql(),
             ]);
         });
     }

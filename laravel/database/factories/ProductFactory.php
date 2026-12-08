@@ -19,7 +19,6 @@ class ProductFactory extends Factory
     {
         return [
             Product::PARAM_SHOP_PRODUCT_ID => fake()->numerify('############'),
-            Product::PARAM_SHOP_PRODUCT_CODE => fake()->optional()->numerify('############'),
             Product::PARAM_TITLE => fake()->randomElement([
                 'Футболка зелёная',
                 'Ботинки зимние',

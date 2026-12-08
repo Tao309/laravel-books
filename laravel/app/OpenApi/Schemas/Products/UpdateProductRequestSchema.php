@@ -22,11 +22,6 @@ use OpenApi\Attributes as OA;
             example: '3315320967'
         ),
         new OA\Property(
-            property: Product::PARAM_SHOP_PRODUCT_CODE,
-            type: 'string',
-            example: '1903147507',
-        ),
-        new OA\Property(
             property: Product::PARAM_TITLE,
             type: 'string',
             example: 'Хтонь за околицей. Книга первая',

@@ -3,7 +3,6 @@
 use App\Enums\ShopType;
 use App\Models\Product;
 use App\Models\Shop;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -24,14 +23,6 @@ return new class extends Migration
         Schema::table(Shop::TABLE_NAME, function (Blueprint $table) {
             $table->renameColumn('type', 'code');
         });
-
-        DB::table(Shop::TABLE_NAME)->insert([
-            Shop::PARAM_CODE => ShopType::Libhammer->value,
-            Shop::PARAM_DOMAIN => 'libhammer.ru',
-            Shop::PARAM_URL => 'https://libhammer.ru',
-            Model::UPDATED_AT => Carbon::now(),
-            Model::CREATED_AT => Carbon::now(),
-        ]);
     }
 
     public function down(): void

@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $operation
  * @property string $status
- * @property \Illuminate\Support\Carbon $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon $created_at
+ * @property Carbon|null $updated_at
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessRun newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessRun newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessRun query()
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessRun whereOperation($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessRun whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessRun whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class ProcessRun extends Model

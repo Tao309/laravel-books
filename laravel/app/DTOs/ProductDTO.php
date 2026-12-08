@@ -13,7 +13,7 @@ class ProductDTO extends AbstractDTO
 {
     public function __construct(
         public string $shopProductId,
-        public ?string $shopProductCode,
+        public string $shopProductIdOld,
         public string $title,
         public array $shop,
         public ?array $city,
@@ -29,7 +29,7 @@ class ProductDTO extends AbstractDTO
     {
         return new self(
             shopProductId: $data[Product::PARAM_SHOP_PRODUCT_ID],
-            shopProductCode: Arr::get($data, Product::PARAM_SHOP_PRODUCT_CODE),
+            shopProductIdOld: $data[Product::PARAM_SHOP_PRODUCT_ID_OLD],
             title: $data[Product::PARAM_TITLE],
             shop: $data[Product::PARAM_SHOP],
             city: Arr::get($data, Product::PARAM_CITY),
@@ -46,7 +46,7 @@ class ProductDTO extends AbstractDTO
     {
         return [
             Product::PARAM_SHOP_PRODUCT_ID => $this->shopProductId,
-            Product::PARAM_SHOP_PRODUCT_CODE => $this->shopProductCode,
+            Product::PARAM_SHOP_PRODUCT_ID_OLD => $this->shopProductIdOld,
             Product::PARAM_TITLE => $this->title,
         ];
     }

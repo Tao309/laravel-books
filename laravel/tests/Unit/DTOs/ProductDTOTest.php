@@ -16,7 +16,6 @@ class ProductDTOTest extends TestCase
     {
         $dto = ProductDTO::fromArray([
             Product::PARAM_SHOP_PRODUCT_ID => 'sp1',
-            Product::PARAM_SHOP_PRODUCT_CODE => 'code',
             Product::PARAM_TITLE => '?????',
             Product::PARAM_SHOP => [Shop::PARAM_ID => 1],
             Product::PARAM_CITY => [City::PARAM_ID => 2],

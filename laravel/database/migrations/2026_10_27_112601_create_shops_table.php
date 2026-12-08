@@ -11,7 +11,7 @@ return new class extends Migration
     {
         Schema::create(Shop::TABLE_NAME, function (Blueprint $table) {
             $table->id();
-            $table->string(Shop::PARAM_CODE, 20);
+            $table->string('type', 20);
             $table->string(Shop::PARAM_DOMAIN, 50);
             $table->string(Shop::PARAM_URL, 255)->nullable();
             $table->timestamps();

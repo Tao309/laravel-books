@@ -12,7 +12,6 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: Product::PARAM_ID, type: 'integer', example: 1),
         new OA\Property(property: Product::PARAM_SHOP_PRODUCT_ID, type: 'integer', example: '3315320967'),
-        new OA\Property(property: Product::PARAM_SHOP_PRODUCT_CODE, type: 'integer', example: '1903147507'),
         new OA\Property(property: Product::PARAM_TITLE, type: 'integer', example: 'Хтонь за околицей. Книга первая'),
         new OA\Property(property: Model::UPDATED_AT, type: 'string', example: '2026-09-10 10:10:19'),
         new OA\Property(property: Model::CREATED_AT, type: 'string', example: '2026-09-10 10:10:19'),

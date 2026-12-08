@@ -22,9 +22,10 @@ use Tao309\MessengerBot\Enums\MessengerPlatform;
  * @property Carbon|null $revoked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, \App\Models\MessengerAccount> $messengerAccounts
+ * @property-read Collection<int, MessengerAccount> $messengerAccounts
  * @property-read int|null $messenger_accounts_count
- * @property-read \App\Models\User $user
+ * @property-read User $user
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiToken newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiToken newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiToken query()
@@ -40,6 +41,7 @@ use Tao309\MessengerBot\Enums\MessengerPlatform;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiToken whereTokenHash($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiToken whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiToken whereUserId($value)
+ *
  * @mixin \Eloquent
  */
 class ApiToken extends Model

@@ -23,7 +23,6 @@ class ProductPriceHistoryResource extends AbstractResource
 
         return [
             Product::PARAM_SHOP_PRODUCT_ID => $this->shop_product_id,
-            Product::PARAM_SHOP_PRODUCT_CODE => $this->shop_product_code,
             'prices' => ProductPriceResource::collection($prices),
             'minPrice' => $minPrice,
             'minPriceDate' => $minPriceDate

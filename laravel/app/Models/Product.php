@@ -32,15 +32,16 @@ use Illuminate\Support\Facades\Auth;
  * @property string|null $image
  * @property string|null $url
  * @property int $is_parsed
- * @property-read \App\Models\City|null $city
- * @property-read Collection<int, \App\Models\ProductPrice> $prices
+ * @property-read City|null $city
+ * @property-read Collection<int, ProductPrice> $prices
  * @property-read int|null $prices_count
- * @property-read \App\Models\ProductUserData|null $productUserData
- * @property-read \App\Models\Shop $shop
+ * @property-read ProductUserData|null $productUserData
+ * @property-read Shop $shop
  * @property-read Model|\Eloquent|null $source
- * @property-read Collection<int, \App\Models\ProductStock> $stocks
+ * @property-read Collection<int, ProductStock> $stocks
  * @property-read int|null $stocks_count
- * @property-read \App\Models\User $userCreated
+ * @property-read User $userCreated
+ *
  * @method static \Database\Factories\ProductFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product newQuery()
@@ -59,6 +60,7 @@ use Illuminate\Support\Facades\Auth;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUserCreatedId($value)
+ *
  * @mixin \Eloquent
  */
 #[UseResource(ProductResource::class)]
@@ -74,6 +76,14 @@ class Product extends Model
 
     public const string PARAM_SHOP_PRODUCT_ID = 'shop_product_id';
 
+    /**
+     * Только для wb:
+     * Ранее это поле shop_product_id_old было оригинальным shop_product_id.
+     * Сейчас в shop_product_id находится то, что ранее было shop_product_code.
+     */
+    public const string PARAM_SHOP_PRODUCT_ID_OLD = 'shop_product_id_old';
+
+    // Поле удалено, перешло в shop_product_id у wb.
     public const string PARAM_SHOP_PRODUCT_CODE = 'shop_product_code';
 
     public const string PARAM_TITLE = 'title';
@@ -150,13 +160,13 @@ class Product extends Model
 
     protected $fillable = [
         self::PARAM_SHOP_PRODUCT_ID,
-        self::PARAM_SHOP_PRODUCT_CODE,
         self::PARAM_TITLE,
         self::PARAM_SHOP_ID,
         self::PARAM_CITY_ID,
         self::PARAM_USER_CREATED_ID,
         self::PARAM_SOURCE_TYPE,
         self::PARAM_SOURCE_ID,
+        self::PARAM_SHOP_PRODUCT_ID_OLD,
     ];
 
     protected function casts(): array

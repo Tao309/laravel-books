@@ -91,13 +91,12 @@ class SameProductsLoader
                 'pr.' . Product::PARAM_ID,
                 'pr.' . Product::PARAM_TITLE,
                 'pr.' . Product::PARAM_SHOP_PRODUCT_ID,
-                'pr.' . Product::PARAM_SHOP_PRODUCT_CODE,
                 'pr.' . Product::PARAM_SOURCE_TYPE,
                 'pr.' . Product::PARAM_SOURCE_ID,
                 'pr.' . Product::PARAM_SHOP_ID,
                 'pp.min_price',
             ])
-            ->with(Product::PARAM_SHOP, 'productUserData')
+            ->with([Product::PARAM_SHOP, 'productUserData'])
             ->get()
             ->groupBy(Product::PARAM_SOURCE_ID);
 

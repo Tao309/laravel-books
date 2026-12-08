@@ -69,7 +69,7 @@ abstract class AbstractProductRequest extends FormRequest implements RequestInte
         }
 
         return [
-            Product::PARAM_SHOP_PRODUCT_CODE => [
+            Product::PARAM_SHOP_PRODUCT_ID_OLD => [
                 RequestInterface::RULE_SOMETIMES,
                 RequestInterface::RULE_NULLABLE,
                 RequestInterface::RULE_STRING,
@@ -188,7 +188,7 @@ abstract class AbstractProductRequest extends FormRequest implements RequestInte
             ],
             Product::PARAM_PRICES . '.*.' . ProductPrice::PARAM_DATE => [
                 RequestInterface::RULE_REQUIRED,
-                RequestInterface::RULE_DATE_FORMAT . ':Y.m.d,Y-m-d\TH:i:s.v\Z',
+                RequestInterface::RULE_DATE_FORMAT . ':Y-m-d H:i:s,Y.m.d,Y-m-d\TH:i:s.v\Z',
             ],
             // < prices
 
@@ -203,7 +203,7 @@ abstract class AbstractProductRequest extends FormRequest implements RequestInte
             ],
             Product::PARAM_STOCKS . '.*.' . ProductStock::PARAM_DATE => [
                 RequestInterface::RULE_REQUIRED,
-                RequestInterface::RULE_DATE_FORMAT . ':Y.m.d,Y-m-d\TH:i:s.v\Z',
+                RequestInterface::RULE_DATE_FORMAT . ':Y-m-d H:i:s,Y.m.d,Y-m-d\TH:i:s.v\Z',
             ],
             Product::PARAM_STOCKS . '.*.' . ProductStock::PARAM_LOG => [
                 RequestInterface::RULE_SOMETIMES,

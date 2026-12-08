@@ -23,7 +23,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $comment
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\Product $product
+ * @property-read Product $product
+ *
  * @method static \Database\Factories\ProductUserDataFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUserData newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUserData newQuery()
@@ -40,6 +41,7 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUserData whereReleaseDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUserData whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUserData whereUserId($value)
+ *
  * @mixin \Eloquent
  */
 #[UseResource(ProductUserDataResource::class)]

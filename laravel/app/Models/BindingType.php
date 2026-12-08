@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $label
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \Database\Factories\BindingTypeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BindingType newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BindingType newQuery()
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BindingType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BindingType whereLabel($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BindingType whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 #[UseResource(BindingTypeResource::class)]
