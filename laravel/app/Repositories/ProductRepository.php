@@ -300,16 +300,4 @@ class ProductRepository implements RepositoryInterface
             $dto->stocks
         );
     }
-
-    public function getPriceHistory(array $shopProductIds): Collection
-    {
-        return Product::query()
-            ->where(Product::PARAM_SHOP_ID, SessionShopService::getShopId())
-            ->whereIn(
-                Product::PARAM_SHOP_PRODUCT_ID,
-                $shopProductIds
-            )
-            ->withLatestPrices(Auth::id())
-            ->get();
-    }
 }

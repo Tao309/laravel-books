@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Http\Requests\Products\ProductPriceHistoryRequest;
 use App\Http\Resources\Products\ProductPriceHistoryResource;
 use App\Http\Response\ResponseContext;
-use App\Repositories\ProductRepository;
+use App\Services\ProductPriceCacheService;
 use Illuminate\Http\JsonResponse;
 
 class ProductPriceHistoryController extends ApiController
 {
     public function __construct(
         ResponseContext $context,
-        private readonly ProductRepository $productRepository,
+        private readonly ProductPriceCacheService $productPriceCacheService,
     ) {
         parent::__construct($context, null, ProductPriceHistoryResource::class);
     }
@@ -21,12 +21,12 @@ class ProductPriceHistoryController extends ApiController
     {
         $productIds = $request->validationData()['productIds'];
 
-        $products = $this->productRepository->getPriceHistory($productIds);
+        $products = $this->productPriceCacheService->getPriceHistory($productIds);
 
         return $this->toJson([
-            ResponseContext::ITEMS => ProductPriceHistoryResource::collection($products),
+            ResponseContext::ITEMS => $products,
             'meta' => [
-                'count' => $products->count(),
+                'count' => count($products),
             ],
         ]);
     }
