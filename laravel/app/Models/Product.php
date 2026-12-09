@@ -33,15 +33,16 @@ use Illuminate\Support\Facades\Auth;
  * @property string|null $url
  * @property int $is_parsed
  * @property string|null $shop_product_id_old
- * @property-read \App\Models\City|null $city
- * @property-read Collection<int, \App\Models\ProductPrice> $prices
+ * @property-read City|null $city
+ * @property-read Collection<int, ProductPrice> $prices
  * @property-read int|null $prices_count
- * @property-read \App\Models\ProductUserData|null $productUserData
- * @property-read \App\Models\Shop $shop
+ * @property-read ProductUserData|null $productUserData
+ * @property-read Shop $shop
  * @property-read Model|\Eloquent|null $source
- * @property-read Collection<int, \App\Models\ProductStock> $stocks
+ * @property-read Collection<int, ProductStock> $stocks
  * @property-read int|null $stocks_count
- * @property-read \App\Models\User $userCreated
+ * @property-read User $userCreated
+ *
  * @method static \Database\Factories\ProductFactory factory($count = null, $state = [])
  * @method static Builder<static>|Product newModelQuery()
  * @method static Builder<static>|Product newQuery()
@@ -62,6 +63,7 @@ use Illuminate\Support\Facades\Auth;
  * @method static Builder<static>|Product whereUserCreatedId($value)
  * @method static Builder<static>|Product withLatestPrices(?int $userId, int $limit = 20)
  * @method static Builder<static>|Product withLatestStocks(?int $userId, int $limit = 20)
+ *
  * @mixin \Eloquent
  */
 #[UseResource(ProductResource::class)]
