@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\SourceProductUserDataController;
 use App\Http\Controllers\Api\UnlinkFromProductController;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\CheckShopSecurity;
+use App\Http\Middleware\ParserSecurity;
 use App\Http\Middleware\UserSecurity;
 use Illuminate\Support\Facades\Route;
 
@@ -94,7 +95,7 @@ Route::middleware([
     // < source_products
 
     // > products
-    Route::post('/products/price-history', ProductPriceHistoryController::class);
+    Route::post('/products/price-history', ProductPriceHistoryController::class)->middleware(ParserSecurity::class);
     $registerApiResource('/products', ProductController::class, except: ['create', 'edit']);
     Route::get('/product_user_data/{product_id}', [ProductUserDataController::class, 'show']);
 
@@ -115,5 +116,5 @@ Route::middleware([
 });
 
 // > parser
-Route::get('/parser/config', ParserConfigController::class);
+Route::get('/parser/config', ParserConfigController::class)->middleware(ParserSecurity::class);
 // < parser

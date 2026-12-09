@@ -39,6 +39,10 @@ services:
       - ./laravel:/var/www/laravel
     networks:
       - laravel-books
+    command: >
+      sh -c "chown -R www-data:www-data storage/logs &&
+             chmod -R 775 storage/logs &&
+             php-fpm"
 
   nginx:
     container_name: laravel-books-nginx

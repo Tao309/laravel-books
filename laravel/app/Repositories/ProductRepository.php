@@ -32,8 +32,6 @@ class ProductRepository implements RepositoryInterface
         Product::PARAM_SOURCE,
         Product::PARAM_CITY,
         'productUserData',
-        Product::PARAM_PRICES,
-        Product::PARAM_STOCKS,
     ];
 
     public function __construct(
@@ -206,7 +204,10 @@ class ProductRepository implements RepositoryInterface
      */
     private function query(): Builder
     {
-        return Product::query()->with(self::RELATIONS);
+        return Product::query()
+            ->with(self::RELATIONS)
+            ->withLatestPrices(Auth::id())
+            ->withLatestStocks(Auth::id());
     }
 
     private function setSourceToModel(Product $entity, array $data): void
@@ -308,7 +309,7 @@ class ProductRepository implements RepositoryInterface
                 Product::PARAM_SHOP_PRODUCT_ID,
                 $shopProductIds
             )
-            ->with(Product::PARAM_PRICES)
+            ->withLatestPrices(Auth::id())
             ->get();
     }
 }

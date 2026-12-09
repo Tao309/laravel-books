@@ -7,6 +7,7 @@ use App\Http\Resources\Products\ProductsResourceCollection;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Attributes\UseResourceCollection;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +21,6 @@ use Illuminate\Support\Facades\Auth;
 /**
  * @property int $id
  * @property string $shop_product_id
- * @property string|null $shop_product_code
  * @property string $title
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -32,35 +32,36 @@ use Illuminate\Support\Facades\Auth;
  * @property string|null $image
  * @property string|null $url
  * @property int $is_parsed
- * @property-read City|null $city
- * @property-read Collection<int, ProductPrice> $prices
+ * @property string|null $shop_product_id_old
+ * @property-read \App\Models\City|null $city
+ * @property-read Collection<int, \App\Models\ProductPrice> $prices
  * @property-read int|null $prices_count
- * @property-read ProductUserData|null $productUserData
- * @property-read Shop $shop
+ * @property-read \App\Models\ProductUserData|null $productUserData
+ * @property-read \App\Models\Shop $shop
  * @property-read Model|\Eloquent|null $source
- * @property-read Collection<int, ProductStock> $stocks
+ * @property-read Collection<int, \App\Models\ProductStock> $stocks
  * @property-read int|null $stocks_count
- * @property-read User $userCreated
- *
+ * @property-read \App\Models\User $userCreated
  * @method static \Database\Factories\ProductFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereCityId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereImage($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereIsParsed($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereShopId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereShopProductCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereShopProductId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereSourceId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereSourceType($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereTitle($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUrl($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUserCreatedId($value)
- *
+ * @method static Builder<static>|Product newModelQuery()
+ * @method static Builder<static>|Product newQuery()
+ * @method static Builder<static>|Product query()
+ * @method static Builder<static>|Product whereCityId($value)
+ * @method static Builder<static>|Product whereCreatedAt($value)
+ * @method static Builder<static>|Product whereId($value)
+ * @method static Builder<static>|Product whereImage($value)
+ * @method static Builder<static>|Product whereIsParsed($value)
+ * @method static Builder<static>|Product whereShopId($value)
+ * @method static Builder<static>|Product whereShopProductId($value)
+ * @method static Builder<static>|Product whereShopProductIdOld($value)
+ * @method static Builder<static>|Product whereSourceId($value)
+ * @method static Builder<static>|Product whereSourceType($value)
+ * @method static Builder<static>|Product whereTitle($value)
+ * @method static Builder<static>|Product whereUpdatedAt($value)
+ * @method static Builder<static>|Product whereUrl($value)
+ * @method static Builder<static>|Product whereUserCreatedId($value)
+ * @method static Builder<static>|Product withLatestPrices(?int $userId, int $limit = 20)
+ * @method static Builder<static>|Product withLatestStocks(?int $userId, int $limit = 20)
  * @mixin \Eloquent
  */
 #[UseResource(ProductResource::class)]
@@ -205,33 +206,85 @@ class Product extends Model
         ]);
     }
 
+    // Используйте >withLatestPrices() для query
     public function prices(): HasMany
     {
-        return $this->hasMany(ProductPrice::class, ProductPrice::PARAM_PRODUCT_ID, self::PARAM_ID)->where([
-            ProductPrice::PARAM_USER_ID => Auth::id() ?? null,
-        ])->orderBy(ProductPrice::PARAM_DATE);
+        return $this->hasMany(ProductPrice::class, ProductPrice::PARAM_PRODUCT_ID, self::PARAM_ID)
+            ->orderByDesc(ProductPrice::PARAM_DATE);
     }
 
-    public function stocks(): HasMany
+    public function scopeWithLatestPrices(Builder $query, ?int $userId, int $limit = 20): Builder
     {
-        return $this->hasMany(ProductStock::class, ProductStock::PARAM_PRODUCT_ID, self::PARAM_ID)->where([
-            ProductStock::PARAM_USER_ID => Auth::id() ?? null,
-        ])->orderBy(ProductStock::PARAM_DATE);
+        if ($userId === null) {
+            return $query->with([
+                'prices' => fn (HasMany $prices) => $prices->whereRaw('1 = 0'),
+            ]);
+        }
+
+        return $query
+            ->with([
+                'prices' => fn (HasMany $q) => $q
+                    ->where(ProductPrice::PARAM_USER_ID, $userId)
+                    ->limit($limit),
+            ])
+            ->withMin(
+                [
+                    'prices as min_price' => fn (Builder $q) => $q->where(ProductPrice::PARAM_USER_ID, $userId),
+                ],
+                ProductPrice::PARAM_PRICE
+            );
     }
 
     public function minPrice(): ?int
     {
-        return $this->prices->min(ProductPrice::PARAM_PRICE);
+        if (! $this->relationLoaded('prices')) {
+            throw new \LogicException(
+                'prices не загружены. Используйте Product::withLatestPrices($userId).'
+            );
+        }
+
+        $min = $this->prices
+            ->min(ProductPrice::PARAM_PRICE);
+
+        return $min === null ? null : (float) $min;
+    }
+
+    // Используйте ->withLatestStocks() для query
+    public function stocks(): HasMany
+    {
+        return $this->hasMany(ProductStock::class, ProductStock::PARAM_PRODUCT_ID, self::PARAM_ID)
+            ->orderByDesc(ProductStock::PARAM_DATE);
+    }
+
+    public function scopeWithLatestStocks(Builder $query, ?int $userId, int $limit = 20): Builder
+    {
+        if ($userId === null) {
+            return $query->with([
+                'stocks' => fn (HasMany $stocks) => $stocks->whereRaw('1 = 0'),
+            ]);
+        }
+
+        return $query->with([
+            'stocks' => fn (HasMany $q) => $q
+                ->where(ProductStock::PARAM_USER_ID, $userId)
+                ->limit($limit),
+        ]);
+    }
+
+    public function lastStock(): ?ProductStock
+    {
+        if (! $this->relationLoaded('stocks')) {
+            throw new \LogicException(
+                'stocks не загружены. Используйте Product::withLatestStocks($userId).'
+            );
+        }
+
+        return $this->stocks->first();
     }
 
     public function lastQty(): ?int
     {
         return $this->lastStock()?->qty;
-    }
-
-    public function lastStock(): ?ProductStock
-    {
-        return $this->stocks->last();
     }
 
     public function getSameProducts(): Collection

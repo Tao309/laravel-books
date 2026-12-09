@@ -123,7 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
-    // ##> price_checker info ###
+    // ###> price_checker info ###
     't_price_checker' => [
         'app_version' => env('APP_VERSION', 'not-found-version'),
         'auth' => [
