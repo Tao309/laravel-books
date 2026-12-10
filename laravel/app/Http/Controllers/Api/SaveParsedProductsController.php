@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Requests\Products\SaveParsedProductsRequest;
+use App\Http\Requests\ParsedProducts\SaveParsedProductsRequest;
 use App\Http\Response\ResponseContext;
 use App\Services\Interfaces\ServiceInterface;
 use App\Services\ParsedProductsService;

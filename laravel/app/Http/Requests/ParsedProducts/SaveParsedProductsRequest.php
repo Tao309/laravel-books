@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Products;
+namespace App\Http\Requests\ParsedProducts;
 
 use App\DTOs\SaveParsedProductsDto;
 use App\Enums\ShopType;
@@ -38,23 +38,9 @@ class SaveParsedProductsRequest extends FormRequest implements RequestInterface
                 RequestInterface::RULE_REQUIRED,
                 RequestInterface::RULE_STRING,
             ],
-            'products.*.title' => [
-                RequestInterface::RULE_REQUIRED,
-                RequestInterface::RULE_STRING,
-            ],
             'products.*.price' => [
                 RequestInterface::RULE_REQUIRED,
                 RequestInterface::RULE_INTEGER,
-            ],
-            'products.*.image' => [
-                RequestInterface::RULE_SOMETIMES,
-                RequestInterface::RULE_NULLABLE,
-                RequestInterface::RULE_STRING,
-            ],
-            'products.*.url' => [
-                RequestInterface::RULE_SOMETIMES,
-                RequestInterface::RULE_NULLABLE,
-                RequestInterface::RULE_STRING,
             ],
         ];
     }

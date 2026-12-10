@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Enums\ProcessRunOperation;
 use App\Exceptions\ProcessRunException;
-use App\Http\Requests\Products\SaveParsedProductsRequest;
+use App\Http\Requests\ParsedProducts\SaveParsedProductsRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
@@ -40,8 +40,10 @@ class ParsedProductsService
 
         $this->processRunService->start($operation);
         try {
+            $flePath = 'parsed-products/' . $fileName . '.json';
+
             Storage::disk('local')->put(
-                'parsed-products/' . $fileName . '.json',
+                $flePath,
                 json_encode($data, JSON_UNESCAPED_UNICODE)
             );
         } catch (\Throwable $e) {
