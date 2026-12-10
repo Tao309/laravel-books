@@ -23,10 +23,10 @@ class ParsedProductsService
         }
 
         $fileName = sprintf(
-            '%s-user-%s-%s',
+            '%s-%s-%s',
+            now()->format('Y-m-d-H-i-s-v'),
             $request->toDTO()->shop->value,
             $request->user()->id,
-            now()->format('Y-m-d-H-i-s-v')
         );
 
         $lock = Cache::lock("parsed-products:{$fileName}", 60);
