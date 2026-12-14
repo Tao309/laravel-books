@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Auth;
 /**
  * @property int $id
  * @property string $shop_product_id
- * @property string $title
+ * @property string|null $title
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property string|null $source_type
@@ -33,6 +33,8 @@ use Illuminate\Support\Facades\Auth;
  * @property string|null $url
  * @property int $is_parsed
  * @property string|null $shop_product_id_old
+ * @property int|null $min_price
+ * @property string|null $min_price_date
  * @property-read City|null $city
  * @property-read Collection<int, ProductPrice> $prices
  * @property-read int|null $prices_count
@@ -52,6 +54,8 @@ use Illuminate\Support\Facades\Auth;
  * @method static Builder<static>|Product whereId($value)
  * @method static Builder<static>|Product whereImage($value)
  * @method static Builder<static>|Product whereIsParsed($value)
+ * @method static Builder<static>|Product whereMinPrice($value)
+ * @method static Builder<static>|Product whereMinPriceDate($value)
  * @method static Builder<static>|Product whereShopId($value)
  * @method static Builder<static>|Product whereShopProductId($value)
  * @method static Builder<static>|Product whereShopProductIdOld($value)
@@ -97,10 +101,9 @@ class Product extends Model
 
     public const string PARAM_IS_PARSED = 'is_parsed';
 
-    /**
-     * @property int|null $min_price
-     */
     public const string PARAM_MIN_PRICE = 'min_price';
+
+    public const string PARAM_MIN_PRICE_DATE = 'min_price_date';
 
     public const string PARAM_LAST_QTY = 'last_qty';
 
@@ -175,7 +178,6 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            self::PARAM_MIN_PRICE => 'integer',
             self::PARAM_LAST_QTY => 'integer',
         ];
     }
@@ -235,20 +237,6 @@ class Product extends Model
                 ],
                 ProductPrice::PARAM_PRICE
             );
-    }
-
-    public function minPrice(): ?int
-    {
-        if (! $this->relationLoaded('prices')) {
-            throw new \LogicException(
-                'prices не загружены. Используйте Product::withLatestPrices($userId).'
-            );
-        }
-
-        $min = $this->prices
-            ->min(ProductPrice::PARAM_PRICE);
-
-        return $min === null ? null : (float) $min;
     }
 
     // Используйте ->withLatestStocks() для query

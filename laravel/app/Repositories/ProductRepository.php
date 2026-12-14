@@ -68,6 +68,7 @@ class ProductRepository implements RepositoryInterface
             }
 
             $entity->userCreated()->associate($userId);
+            $this->setMinPrice($entity, $dto);
 
             $entity->save();
 
@@ -147,6 +148,7 @@ class ProductRepository implements RepositoryInterface
         $relationData = $dto->getRelationsData();
 
         $id = DB::transaction(function () use ($entity, $dto, $relationData): int {
+            $currentMinPrice = $entity->min_price;
             $this->setSourceToModel($entity, $relationData);
 
             if (Arr::has($relationData, Product::PARAM_SHOP)) {
@@ -156,6 +158,8 @@ class ProductRepository implements RepositoryInterface
             if (Arr::has($relationData, Product::PARAM_CITY)) {
                 $entity->city()->associate(Arr::get($relationData, Product::PARAM_CITY));
             }
+
+            $this->setMinPrice($entity, $dto);
 
             $entity->update($dto->getEntityData());
 
@@ -171,7 +175,7 @@ class ProductRepository implements RepositoryInterface
                 );
             }
 
-            $this->savePrices($entity, $dto);
+            $this->savePrices($entity, $dto, $currentMinPrice);
             $this->saveStocks($entity, $dto);
 
             return $entity->id;
@@ -194,8 +198,8 @@ class ProductRepository implements RepositoryInterface
     public function findByShopProductId(string|int $shopProductId): ?Product
     {
         return $this->query()->where([
-            Product::PARAM_SHOP_PRODUCT_ID => $shopProductId,
             Product::PARAM_SHOP_ID => SessionShopService::getShopId(),
+            Product::PARAM_SHOP_PRODUCT_ID => $shopProductId,
         ])->first();
     }
 
@@ -208,6 +212,30 @@ class ProductRepository implements RepositoryInterface
             ->with(self::RELATIONS)
             ->withLatestPrices(Auth::id())
             ->withLatestStocks(Auth::id());
+    }
+
+    private function setMinPrice(Product $entity, ProductDTO $dto): void
+    {
+        if (empty($dto->prices)) {
+            return;
+        }
+
+        $minPriceData = array_reduce(
+            $dto->prices,
+            fn ($min, $item) => $min === null || $item[ProductPrice::PARAM_PRICE] < $min[ProductPrice::PARAM_PRICE]
+                ? $item
+                : $min,
+        );
+
+        if (
+            $entity->min_price !== null &&
+            $entity->min_price <= $minPriceData[ProductPrice::PARAM_PRICE]
+        ) {
+            return;
+        }
+
+        $entity->min_price = $minPriceData[ProductPrice::PARAM_PRICE];
+        $entity->min_price_date = DateService::createFromDate($minPriceData[ProductPrice::PARAM_DATE]);
     }
 
     private function setSourceToModel(Product $entity, array $data): void
@@ -233,7 +261,7 @@ class ProductRepository implements RepositoryInterface
     /**
      * @param  ProductDTO  $dto
      */
-    private function savePrices(Product $product, DtoInterface $dto): void
+    private function savePrices(Product $product, DtoInterface $dto, ?int $currentMinPrice): void
     {
         if (! ProductFlag::SavePrices->isEnabled($dto->flags)) {
             return;
@@ -241,10 +269,7 @@ class ProductRepository implements RepositoryInterface
 
         $dtoPrices = $dto->prices;
 
-        // Проверка, если последняя цена из массива больше или равно minPrice то stop если уже есть цены
-        if ($product->prices->count()) {
-            $minPrice = $product->minPrice();
-
+        if ($currentMinPrice > 0) {
             usort(
                 $dtoPrices,
                 fn (array $a, array $b) => $b[ProductPrice::PARAM_DATE] <=> $a[ProductPrice::PARAM_DATE]
@@ -252,7 +277,7 @@ class ProductRepository implements RepositoryInterface
 
             $latestPrice = reset($dtoPrices) ?: null;
 
-            if ($minPrice && $latestPrice && $latestPrice[ProductPrice::PARAM_PRICE] >= $minPrice) {
+            if ($currentMinPrice && $latestPrice && $latestPrice[ProductPrice::PARAM_PRICE] >= $currentMinPrice) {
                 return;
             }
         }

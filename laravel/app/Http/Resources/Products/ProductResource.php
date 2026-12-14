@@ -29,12 +29,9 @@ class ProductResource extends AbstractResource
 
             Model::UPDATED_AT => DateService::createFromDate($this->updated_at),
             Model::CREATED_AT => DateService::createFromDate($this->created_at),
-            Product::PARAM_MIN_PRICE => $this->when(
-                array_key_exists(Product::PARAM_MIN_PRICE, $this->resource->getAttributes())
-                    || $this->resource->relationLoaded(Product::PARAM_PRICES),
-                fn () => array_key_exists(Product::PARAM_MIN_PRICE, $this->resource->getAttributes())
-                    ? $this->resource->getAttribute(Product::PARAM_MIN_PRICE)
-                    : $this->minPrice()
+            Product::PARAM_MIN_PRICE => $this->offsetGet(Product::PARAM_MIN_PRICE),
+            Product::PARAM_MIN_PRICE_DATE => DateService::createFromDate(
+                $this->offsetGet(Product::PARAM_MIN_PRICE_DATE)
             ),
             Product::PARAM_LAST_QTY => $this->whenLoaded(
                 Product::PARAM_STOCKS,

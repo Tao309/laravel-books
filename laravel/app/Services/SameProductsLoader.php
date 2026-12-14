@@ -4,12 +4,9 @@ namespace App\Services;
 
 use App\Models\Book;
 use App\Models\Product;
-use App\Models\ProductPrice;
 use App\Models\SourceProduct;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Facades\Auth;
 
 class SameProductsLoader
 {
@@ -68,33 +65,20 @@ class SameProductsLoader
             return;
         }
 
-        $subQuery = ProductPrice::query()
-            ->selectRaw('product_id, MIN(price) AS min_price')
-            ->where(ProductPrice::PARAM_USER_ID, Auth::id())
-            ->whereNotNull(ProductPrice::PARAM_PRICE)
-            ->groupBy(ProductPrice::PARAM_PRODUCT_ID);
-
         $sameProductsQuery = Product::query()
             ->withoutEagerLoads()
-            ->from(Product::TABLE_NAME . ' as pr')
-            ->joinSub($subQuery, 'pp', function (JoinClause $join) {
-                $join->on(
-                    'pp.product_id',
-                    '=',
-                    'pr.' . Product::PARAM_ID
-                );
-            })
-            ->where('pr.' . Product::PARAM_SOURCE_TYPE, $sourceType)
-            ->whereIn('pr.' . Product::PARAM_SOURCE_ID, $sourceIds)
-            ->orderBy('pp.min_price')
+            ->where(Product::PARAM_SOURCE_TYPE, $sourceType)
+            ->whereIn(Product::PARAM_SOURCE_ID, $sourceIds)
+            ->orderBy(Product::PARAM_MIN_PRICE_DATE)
             ->select([
-                'pr.' . Product::PARAM_ID,
-                'pr.' . Product::PARAM_TITLE,
-                'pr.' . Product::PARAM_SHOP_PRODUCT_ID,
-                'pr.' . Product::PARAM_SOURCE_TYPE,
-                'pr.' . Product::PARAM_SOURCE_ID,
-                'pr.' . Product::PARAM_SHOP_ID,
-                'pp.min_price',
+                Product::PARAM_ID,
+                Product::PARAM_TITLE,
+                Product::PARAM_SHOP_PRODUCT_ID,
+                Product::PARAM_SOURCE_TYPE,
+                Product::PARAM_SOURCE_ID,
+                Product::PARAM_SHOP_ID,
+                Product::PARAM_MIN_PRICE,
+                Product::PARAM_MIN_PRICE_DATE,
             ])
             ->with([Product::PARAM_SHOP, 'productUserData'])
             ->get()

@@ -29,7 +29,7 @@ class ProductDTO extends AbstractDTO
     {
         return new self(
             shopProductId: $data[Product::PARAM_SHOP_PRODUCT_ID],
-            shopProductIdOld: $data[Product::PARAM_SHOP_PRODUCT_ID_OLD],
+            shopProductIdOld: Arr::get($data, Product::PARAM_SHOP_PRODUCT_ID_OLD),
             title: $data[Product::PARAM_TITLE],
             shop: $data[Product::PARAM_SHOP],
             city: Arr::get($data, Product::PARAM_CITY),

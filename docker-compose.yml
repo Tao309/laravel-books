@@ -40,9 +40,10 @@ services:
     networks:
       - laravel-books
     command: >
-      sh -c "chown -R www-data:www-data storage/logs &&
-             chmod -R 775 storage/logs &&
-             php-fpm"
+      sh -c "mkdir -p storage/logs bootstrap/cache &&
+             chown -R www-data:www-data storage bootstrap/cache &&
+             chmod -R 775 storage bootstrap/cache &&
+             exec php-fpm"
 
   nginx:
     container_name: laravel-books-nginx
