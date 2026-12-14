@@ -261,7 +261,7 @@ class ProductRepository implements RepositoryInterface
     /**
      * @param  ProductDTO  $dto
      */
-    private function savePrices(Product $product, DtoInterface $dto, ?int $currentMinPrice): void
+    private function savePrices(Product $product, DtoInterface $dto, ?int $currentMinPrice = null): void
     {
         if (! ProductFlag::SavePrices->isEnabled($dto->flags)) {
             return;
@@ -269,7 +269,7 @@ class ProductRepository implements RepositoryInterface
 
         $dtoPrices = $dto->prices;
 
-        if ($currentMinPrice > 0) {
+        if ($currentMinPrice !== null && $currentMinPrice > 0) {
             usort(
                 $dtoPrices,
                 fn (array $a, array $b) => $b[ProductPrice::PARAM_DATE] <=> $a[ProductPrice::PARAM_DATE]
