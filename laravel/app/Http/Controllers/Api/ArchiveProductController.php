@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\ApiException;
 use App\Http\Requests\Products\ArchiveProductRequest;
 use App\Http\Response\ResponseContext;
 use App\Services\ArchiveProductService;
@@ -21,10 +22,14 @@ class ArchiveProductController extends ApiController
 
     public function __invoke(ArchiveProductRequest $request): JsonResponse
     {
-        $result = $this->archiveProductService->process($request->validated());
+        try {
+            $result = $this->archiveProductService->process($request->validated());
 
-        if (! $result) {
-            $this->context->setMessage('Product is not exists');
+            if (! $result) {
+                $this->context->setMessage('Product is not exists');
+            }
+        } catch (ApiException $e) {
+            $this->context->setMessage($e->getMessage());
         }
 
         return $this->toJson(
