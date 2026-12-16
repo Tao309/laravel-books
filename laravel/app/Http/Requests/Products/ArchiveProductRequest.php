@@ -25,6 +25,12 @@ class ArchiveProductRequest extends AbstractProductRequest
                 RequestInterface::RULE_REQUIRED,
                 RequestInterface::RULE_BOOLEAN,
             ],
+            Product::PARAM_TITLE => [
+                RequestInterface::RULE_NULLABLE,
+                RequestInterface::RULE_SOMETIMES,
+                RequestInterface::RULE_STRING,
+                RequestInterface::RULE_MIN . ':3',
+            ],
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\ApiException;
 use App\Models\Product;
 use App\Models\ProductUserData;
 use App\Repositories\ProductRepository;
@@ -24,6 +25,15 @@ readonly class ArchiveProductService
         }
 
         $isArchive = (bool) $data[ProductUserData::PARAM_IS_ARCHIVE];
+
+        if (empty($product->title)) {
+            if (empty($data[Product::PARAM_TITLE])) {
+                throw new ApiException('Title field is required for archive action when product title is empty');
+            }
+
+            $product->title = $data[Product::PARAM_TITLE];
+            $product->save();
+        }
 
         if (! $product->productUserData) {
             $product->productUserData()->create([
