@@ -65,8 +65,8 @@ use Illuminate\Support\Facades\Auth;
  * @method static Builder<static>|Product whereUpdatedAt($value)
  * @method static Builder<static>|Product whereUrl($value)
  * @method static Builder<static>|Product whereUserCreatedId($value)
- * @method static Builder<static>|Product withLatestPrices(?int $userId, int $limit = 20)
- * @method static Builder<static>|Product withLatestStocks(?int $userId, int $limit = 20)
+ * @method static Builder<static>|Product withLatestPrices(int $limit = 20)
+ * @method static Builder<static>|Product withLatestStocks(int $limit = 20)
  *
  * @mixin \Eloquent
  */
@@ -217,26 +217,12 @@ class Product extends Model
             ->orderByDesc(ProductPrice::PARAM_DATE);
     }
 
-    public function scopeWithLatestPrices(Builder $query, ?int $userId, int $limit = 20): Builder
+    public function scopeWithLatestPrices(Builder $query, int $limit = 20): Builder
     {
-        if ($userId === null) {
-            return $query->with([
-                'prices' => fn (HasMany $prices) => $prices->whereRaw('1 = 0'),
-            ]);
-        }
-
         return $query
             ->with([
-                'prices' => fn (HasMany $q) => $q
-                    ->where(ProductPrice::PARAM_USER_ID, $userId)
-                    ->limit($limit),
-            ])
-            ->withMin(
-                [
-                    'prices as min_price' => fn (Builder $q) => $q->where(ProductPrice::PARAM_USER_ID, $userId),
-                ],
-                ProductPrice::PARAM_PRICE
-            );
+                'prices' => fn (HasMany $q) => $q->limit($limit),
+            ]);
     }
 
     // Используйте ->withLatestStocks() для query
@@ -246,18 +232,10 @@ class Product extends Model
             ->orderByDesc(ProductStock::PARAM_DATE);
     }
 
-    public function scopeWithLatestStocks(Builder $query, ?int $userId, int $limit = 20): Builder
+    public function scopeWithLatestStocks(Builder $query, int $limit = 20): Builder
     {
-        if ($userId === null) {
-            return $query->with([
-                'stocks' => fn (HasMany $stocks) => $stocks->whereRaw('1 = 0'),
-            ]);
-        }
-
         return $query->with([
-            'stocks' => fn (HasMany $q) => $q
-                ->where(ProductStock::PARAM_USER_ID, $userId)
-                ->limit($limit),
+            'stocks' => fn (HasMany $q) => $q->limit($limit),
         ]);
     }
 

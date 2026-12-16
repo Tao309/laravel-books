@@ -210,8 +210,8 @@ class ProductRepository implements RepositoryInterface
     {
         return Product::query()
             ->with(self::RELATIONS)
-            ->withLatestPrices(Auth::id())
-            ->withLatestStocks(Auth::id());
+            ->withLatestPrices()
+            ->withLatestStocks();
     }
 
     private function setMinPrice(Product $entity, ProductDTO $dto): void
