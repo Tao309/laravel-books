@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Book;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\SourceProduct;
 use Illuminate\Support\Facades\DB;
 
 class ProductPriceService
@@ -20,6 +22,8 @@ class ProductPriceService
                 Product::PARAM_SHOP_PRODUCT_ID,
                 Product::PARAM_MIN_PRICE,
                 Product::PARAM_MIN_PRICE_DATE,
+                Product::PARAM_SOURCE_TYPE,
+                Product::PARAM_SOURCE_ID,
             ])
             ->get();
 
@@ -51,6 +55,12 @@ class ProductPriceService
         $products = $products->map(function ($product) use ($pricesByProduct) {
             $productPrices = $pricesByProduct->get($product->id, collect());
 
+            $sourceType = match ($product->source_type) {
+                Book::class => Product::PARAM_BOOK,
+                SourceProduct::class => Product::PARAM_SOURCE_PRODUCT,
+                default => null
+            };
+
             return [
                 Product::PARAM_SHOP_PRODUCT_ID => (string) $product->shop_product_id,
                 Product::PARAM_PRICES => $productPrices->map(fn ($price) => [
@@ -59,6 +69,8 @@ class ProductPriceService
                 ])->values()->all(),
                 Product::PARAM_MIN_PRICE => $product->min_price,
                 Product::PARAM_MIN_PRICE_DATE => $product->min_price_date,
+                Product::PARAM_SOURCE_TYPE => $sourceType,
+                Product::PARAM_SOURCE_ID => $product->source_id,
             ];
         });
 
