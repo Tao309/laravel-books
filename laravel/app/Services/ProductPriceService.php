@@ -62,6 +62,7 @@ class ProductPriceService
             };
 
             return [
+                Product::PARAM_ID => (string) $product->id,
                 Product::PARAM_SHOP_PRODUCT_ID => (string) $product->shop_product_id,
                 Product::PARAM_PRICES => $productPrices->map(fn ($price) => [
                     'price' => $price->price,
