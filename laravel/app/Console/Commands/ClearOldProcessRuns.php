@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class ClearOldProcessRuns extends Command
 {
-    protected $signature = 'process-runs:clear {--days=15 : Количество дней}';
+    protected $signature = 'process-runs:clear {--days=10 : Количество дней}';
 
     protected $description = 'Удаление старых записей из process_runs';
 

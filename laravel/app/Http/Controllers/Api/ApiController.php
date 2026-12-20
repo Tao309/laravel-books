@@ -72,9 +72,9 @@ abstract class ApiController extends Controller
         ]);
     }
 
-    protected function toJson($data, int $status = ResponseAlias::HTTP_OK): JsonResponse
+    protected function toJson($data, int $status = ResponseAlias::HTTP_OK, bool $success = true): JsonResponse
     {
-        $this->context->setSuccess(true);
+        $this->context->setSuccess($success);
 
         return response()->json($data, $status);
     }

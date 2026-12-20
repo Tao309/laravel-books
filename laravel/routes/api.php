@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\LinkSourceProductController;
 use App\Http\Controllers\Api\MassSaveProductController;
 use App\Http\Controllers\Api\PaperTypeController;
 use App\Http\Controllers\Api\ParserConfigController;
+use App\Http\Controllers\Api\ProductByShopProductIdController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductPriceHistoryController;
 use App\Http\Controllers\Api\ProductUserDataController;
@@ -95,6 +96,7 @@ Route::middleware([
     // < source_products
 
     // > products
+    Route::get('/products/shop_product_id/{shop_product_id}', ProductByShopProductIdController::class);
     Route::post('/products/price-history', ProductPriceHistoryController::class)->middleware(ParserSecurity::class);
     $registerApiResource('/products', ProductController::class, except: ['create', 'edit']);
     Route::get('/product_user_data/{product_id}', [ProductUserDataController::class, 'show']);
